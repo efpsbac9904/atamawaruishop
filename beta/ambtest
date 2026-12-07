@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ambient Smart Display</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Noto Sans JP, JetBrains Mono (for Retro theme) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* 基本フォント設定とスクロール防止 */
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* テキストエリアのみ選択許可 */
+        textarea, input {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* アンビエント背景の滑らかなアニメーション */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .ambient-bg {
+            background-size: 200% 200%;
+            animation: gradientShift 24s ease infinite;
+            transition: background 1.5s ease, color 0.8s ease;
+        }
+
+        /* 時間帯別グラデーション（アンビエントモード用） */
+        .bg-morning {
+            background-image: linear-gradient(135deg, #1e3a5f 0%, #3b6978 35%, #e29578 75%, #ffddd2 100%);
+        }
+        .bg-day {
+            background-image: linear-gradient(135deg, #0f2027 0%, #203a43 45%, #2c5364 100%);
+        }
+        .bg-evening {
+            background-image: linear-gradient(135deg, #1a1a2e 0%, #4a2545 45%, #903749 75%, #e84545 100%);
+        }
+        .bg-night {
+            background-image: linear-gradient(135deg, #05050a 0%, #0f172a 50%, #1e1b4b 100%);
+        }
+
+        /* 手動テーマスタイル */
+        .theme-minimal-dark {
+            background: #09090b !important;
+            animation: none !important;
+            color: #f4f4f5;
+        }
+
+        .theme-warm-light {
+            background: linear-gradient(135deg, #f5f0e6 0%, #ebe3d5 50%, #e0d5c1 100%) !important;
+            color: #292524 !important;
+        }
+
+        .theme-retro {
+            background: #0a0c0a !important;
+            animation: none !important;
+            color: #ff9900 !important;
+            font-family: 'JetBrains Mono', monospace !important;
+        }
+
+        /* グラスモーフィズムカード */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .theme-warm-light .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(41, 37, 36, 0.1);
+            box-shadow: 0 8px 32px rgba(41, 37, 36, 0.08);
+        }
+
+        .theme-retro .glass-panel {
+            background: rgba(20, 24, 18, 0.85);
+            border: 1px solid rgba(255, 153, 0, 0.35);
+            box-shadow: 0 0 20px rgba(255, 153, 0, 0.1);
+        }
+
+        .theme-retro .clock-glow {
+            text-shadow: 0 0 18px rgba(255, 153, 0, 0.6), 0 0 36px rgba(255, 153, 0, 0.25);
+        }
+
+        /* ユーティリティバーの自動フェード */
+        .utility-bar {
+            transition: opacity 0.6s ease, transform 0.4s ease;
+        }
+        .utility-bar.dimmed {
+            opacity: 0.15;
+        }
+        .utility-bar:hover, .utility-bar:focus-within {
+            opacity: 1 !important;
+        }
+
+        /* 焼き付き防止用の微細シフトトランジション */
+        #main-container {
+            transition: transform 2.5s ease-in-out;
+        }
+
+        /* ナイトモードオーバーレイ */
+        #night-overlay {
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        /* カスタムスクロールバー（メモエリア用） */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+
+        /* 時計の数字を等幅にしてガタつきを防止 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="ambient-bg bg-night text-white h-[100dvh] w-screen relative overflow-hidden">
+
+    <!-- ナイトモード用輝度低下オーバーレイ -->
+    <div id="night-overlay" class="fixed inset-0 bg-black opacity-0 z-40"></div>
+
+    <!-- トースト通知エリア -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+    <!-- メインコンテンツコンテナ（焼き付き防止で微細にシフト） -->
+    <main id="main-container" class="h-full w-full p-4 sm:p-6 md:p-8 flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6 md:gap-8 relative z-10">
+
+        <!-- 左側 / 上部：メイン時計エリア -->
+        <section class="w-full md:w-[52%] flex flex-col justify-center items-center md:items-start text-center md:text-left px-2 sm:px-4">
+            <!-- 挨拶・時間帯インジケータ -->
+            <div class="flex items-center gap-2 mb-1 sm:mb-2 opacity-75 text-xs sm:text-sm tracking-widest uppercase font-medium">
+                <i id="time-period-icon" data-lucide="moon" class="w-4 h-4"></i>
+                <span id="greeting-text">こんばんは</span>
+            </div>
+
+            <!-- デジタル時計 -->
+            <div class="flex items-baseline justify-center md:justify-start tabular-nums leading-none clock-glow select-none">
+                <span id="clock-hours" class="text-[22vw] sm:text-[18vw] md:text-[11vw] lg:text-[10vw] font-light tracking-tighter">00</span>
+                <span id="clock-colon" class="text-[18vw] sm:text-[15vw] md:text-[9vw] lg:text-[8vw] font-extralight opacity-80 mx-0.5 sm:mx-1 transition-opacity duration-500">:</span>
+                <span id="clock-minutes" class="text-[22vw] sm:text-[18vw] md:text-[11vw] lg:text-[10vw] font-light tracking-tighter">00</span>
+                <span id="clock-seconds" class="text-[6vw] sm:text-[4.5vw] md:text-[2.8vw] lg:text-[2.4vw] font-light opacity-55 ml-2 sm:ml-3">00</span>
+            </div>
+
+            <!-- 日付・曜日 -->
+            <div id="date-display" class="mt-2 sm:mt-4 text-base sm:text-xl md:text-2xl font-light opacity-85 tracking-wide">
+                2026年12月7日 (月)
+            </div>
+
+            <!-- テーマ切替ピル（控えめに配置） -->
+            <div class="mt-4 sm:mt-6 flex flex-wrap justify-center md:justify-start gap-1.5 sm:gap-2">
+                <button onclick="setTheme('ambient')" data-theme-btn="ambient" class="theme-btn px-3 py-1.5 rounded-full text-xs font-medium glass-panel hover:bg-white/20 transition-all active:scale-95">
+                    アンビエント
+                </button>
+                <button onclick="setTheme('minimal-dark')" data-theme-btn="minimal-dark" class="theme-btn px-3 py-1.5 rounded-full text-xs font-medium glass-panel hover:bg-white/20 transition-all active:scale-95 opacity-60">
+                    ダーク
+                </button>
+                <button onclick="setTheme('warm-light')" data-theme-btn="warm-light" class="theme-btn px-3 py-1.5 rounded-full text-xs font-medium glass-panel hover:bg-white/20 transition-all active:scale-95 opacity-60">
+                    ライト
+                </button>
+                <button onclick="setTheme('retro')" data-theme-btn="retro" class="theme-btn px-3 py-1.5 rounded-full text-xs font-medium glass-panel hover:bg-white/20 transition-all active:scale-95 opacity-60">
+                    レトロ
+                </button>
+            </div>
+        </section>
+
+        <!-- 右側 / 下部：サブウィジェットエリア（スワイプ＆タブ切替対応） -->
+        <section id="widget-card" class="w-full md:w-[46%] max-w-md md:max-w-none h-[44vh] sm:h-[46vh] md:h-[78vh] max-h-[480px] glass-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between overflow-hidden relative">
+            
+            <!-- ウィジェット切替タブ -->
+            <div class="flex items-center justify-between gap-1 bg-black/15 p-1 rounded-2xl mb-3 sm:mb-4 shrink-0">
+                <button onclick="switchWidget('weather')" id="tab-weather" class="widget-tab flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-all bg-white/20 shadow-sm">
+                    <i data-lucide="cloud-sun" class="w-4 h-4"></i>
+                    <span>天気</span>
+                </button>
+                <button onclick="switchWidget('timer')" id="tab-timer" class="widget-tab flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-all opacity-65 hover:opacity-100">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                    <span>タイマー</span>
+                </button>
+                <button onclick="switchWidget('memo')" id="tab-memo" class="widget-tab flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-all opacity-65 hover:opacity-100">
+                    <i data-lucide="sticky-note" class="w-4 h-4"></i>
+                    <span>メモ</span>
+                </button>
+            </div>
+
+            <!-- ウィジェットコンテンツ表示エリア -->
+            <div class="flex-1 relative overflow-hidden flex flex-col">
+
+                <!-- 1. 天気ウィジェット -->
+                <div id="panel-weather" class="widget-panel h-full flex flex-col justify-between">
+                    <!-- 都市選択＆現在地ボタン -->
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 opacity-75"></i>
+                            <select id="city-select" onchange="handleCityChange()" class="bg-transparent text-sm sm:text-base font-medium focus:outline-none cursor-pointer pr-1">
+                                <option value="tokyo" class="text-slate-900">東京</option>
+                                <option value="osaka" class="text-slate-900">大阪</option>
+                                <option value="sapporo" class="text-slate-900">札幌</option>
+                                <option value="fukuoka" class="text-slate-900">福岡</option>
+                                <option value="nagoya" class="text-slate-900">名古屋</option>
+                                <option value="naha" class="text-slate-900">那覇</option>
+                                <option value="geo" class="text-slate-900">現在地 (GPS)</option>
+                            </select>
+                        </div>
+                        <button onclick="fetchWeather(true)" title="天気を更新" class="p-2 rounded-xl hover:bg-white/10 active:scale-95 transition-all opacity-75 hover:opacity-100">
+                            <i id="weather-refresh-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- メイン天気表示 -->
+                    <div class="flex items-center justify-around my-auto py-2">
+                        <div class="flex flex-col items-center">
+                            <div id="weather-icon-wrapper" class="p-3 rounded-2xl bg-white/10 mb-2">
+                                <i id="weather-main-icon" data-lucide="sun" class="w-12 h-12 sm:w-16 sm:h-16"></i>
+                            </div>
+                            <span id="weather-desc" class="text-sm sm:text-base font-medium opacity-90">晴れ</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-5xl sm:text-6xl font-light tabular-nums tracking-tight">
+                                <span id="weather-temp">--</span><span class="text-2xl sm:text-3xl opacity-70">°C</span>
+                            </div>
+                            <div class="mt-2 flex items-center justify-end gap-3 text-xs sm:text-sm opacity-80 tabular-nums">
+                                <span class="flex items-center gap-0.5"><i data-lucide="arrow-up" class="w-3.5 h-3.5 text-rose-400"></i><span id="weather-max">--</span>°</span>
+                                <span class="flex items-center gap-0.5"><i data-lucide="arrow-down" class="w-3.5 h-3.5 text-sky-400"></i><span id="weather-min">--</span>°</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 補足情報（更新時刻・ステータス） -->
+                    <div class="flex items-center justify-between text-xs opacity-60 pt-2 border-t border-white/10">
+                        <span id="weather-source">Open-Meteo</span>
+                        <span id="weather-updated">更新中...</span>
+                    </div>
+                </div>
+
+                <!-- 2. 簡易タイマー＆ポモドーロウィジェット -->
+                <div id="panel-timer" class="widget-panel h-full hidden flex-col justify-between">
+                    <!-- タイマー表示 -->
+                    <div class="flex flex-col items-center justify-center my-auto">
+                        <div id="timer-status-badge" class="text-xs uppercase tracking-widest opacity-70 mb-1">READY</div>
+                        <div id="timer-display" class="text-5xl sm:text-6xl font-light tabular-nums tracking-tight">25:00</div>
+                        
+                        <!-- 進捗バー -->
+                        <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden mt-3 sm:mt-4">
+                            <div id="timer-progress" class="h-full bg-emerald-400 transition-all duration-500 rounded-full" style="width: 100%;"></div>
+                        </div>
+
+                        <!-- 操作ボタン -->
+                        <div class="flex items-center gap-3 mt-4">
+                            <button id="timer-toggle-btn" onclick="toggleTimer()" class="px-6 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 active:scale-95 transition-all font-medium text-sm flex items-center gap-2">
+                                <i id="timer-toggle-icon" data-lucide="play" class="w-4 h-4"></i>
+                                <span id="timer-toggle-text">スタート</span>
+                            </button>
+                            <button onclick="resetTimer()" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all" title="リセット">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ワンタッププリセットボタン -->
+                    <div class="grid grid-cols-4 gap-2 pt-3 border-t border-white/10">
+                        <button onclick="startPresetTimer(3)" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-xs sm:text-sm font-medium">3分</button>
+                        <button onclick="startPresetTimer(5)" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-xs sm:text-sm font-medium">5分</button>
+                        <button onclick="startPresetTimer(15)" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-xs sm:text-sm font-medium">15分</button>
+                        <button onclick="startPresetTimer(25)" class="py-2.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-400/30 active:scale-95 transition-all text-xs sm:text-sm font-medium">25分</button>
+                    </div>
+                </div>
+
+                <!-- 3. クイックメモウィジェット -->
+                <div id="panel-memo" class="widget-panel h-full hidden flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs opacity-70 flex items-center gap-1.5">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            伝言・ToDoメモ（自動保存）
+                        </span>
+                        <button onclick="clearMemo()" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-500/30 transition-all active:scale-95 opacity-75 hover:opacity-100">
+                            クリア
+                        </button>
+                    </div>
+                    <textarea id="memo-input" placeholder="ここに今日の予定や家族への伝言を入力できます..." class="flex-1 w-full bg-black/15 rounded-2xl p-3 sm:p-4 text-sm sm:text-base leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-white/30 placeholder:opacity-45"></textarea>
+                    <div class="flex justify-between items-center text-[11px] opacity-55 mt-2">
+                        <span id="memo-char-count">0 文字</span>
+                        <span id="memo-save-status">保存済み</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- 画面下部の常時表示向けユーティリティバー（数秒無操作で自動的に薄くなる） -->
+    <nav id="utility-bar" class="utility-bar fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 glass-panel rounded-2xl p-1.5 flex items-center gap-1">
+        <!-- スリープ防止 (Wake Lock) -->
+        <button id="btn-wakelock" onclick="toggleWakeLock()" class="p-2.5 rounded-xl hover:bg-white/15 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-medium" title="画面スリープ防止 (Wake Lock)">
+            <span id="wakelock-dot" class="w-2 h-2 rounded-full bg-zinc-400 transition-colors"></span>
+            <i data-lucide="sun-medium" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">常時ON</span>
+        </button>
+
+        <!-- 焼き付き防止モード -->
+        <button id="btn-burnin" onclick="toggleBurnInProtection()" class="p-2.5 rounded-xl hover:bg-white/15 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-medium opacity-70" title="有機EL焼き付き防止モード">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">焼き付き防止</span>
+        </button>
+
+        <!-- ナイトモード（擬似輝度低下） -->
+        <button id="btn-night" onclick="toggleNightMode()" class="p-2.5 rounded-xl hover:bg-white/15 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-medium opacity-70" title="ナイトモード（画面を暗くする）">
+            <i data-lucide="moon-star" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">ナイト</span>
+        </button>
+
+        <div class="w-px h-5 bg-white/20 mx-0.5"></div>
+
+        <!-- フルスクリーン切替 -->
+        <button id="btn-fullscreen" onclick="toggleFullscreen()" class="p-2.5 rounded-xl hover:bg-white/15 active:scale-95 transition-all" title="フルスクリーン切替">
+            <i id="fullscreen-icon" data-lucide="maximize" class="w-4 h-4"></i>
+        </button>
+    </nav>
+
+    <script>
+        /**
+         * ==========================================
+         * 状態管理と定数
+         * ==========================================
+         */
+        const STATE = {
+            theme: localStorage.getItem('sd_theme') || 'ambient',
+            activeWidget: 'weather',
+            city: localStorage.getItem('sd_city') || 'tokyo',
+            wakeLock: null,
+            wakeLockEnabled: false,
+            burnInEnabled: localStorage.getItem('sd_burnin') === 'true',
+            burnInInterval: null,
+            nightMode: false,
+            utilityTimeout: null,
+            // タイマー状態
+            timerTotalSeconds: 25 * 60,
+            timerRemainingSeconds: 25 * 60,
+            timerInterval: null,
+            timerRunning: false
+        };
+
+        const CITIES = {
+            tokyo:   { name: '東京',   lat: 35.6762, lon: 139.6503 },
+            osaka:   { name: '大阪',   lat: 34.6937, lon: 135.5023 },
+            sapporo: { name: '札幌',   lat: 43.0618, lon: 141.3545 },
+            fukuoka: { name: '福岡',   lat: 33.5902, lon: 130.4017 },
+            nagoya:  { name: '名古屋', lat: 35.1815, lon: 136.9066 },
+            naha:    { name: '那覇',   lat: 26.2124, lon: 127.6809 }
+        };
+
+        const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
+
+        /**
+         * ==========================================
+         * 初期化処理
+         * ==========================================
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            // 各種機能の初期化
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            setTheme(STATE.theme, false);
+            initWeather();
+            initMemo();
+            initSwipeGestures();
+            initUtilityAutoDim();
+
+            // 焼き付き防止の復元
+            if (STATE.burnInEnabled) {
+                STATE.burnInEnabled = false; // toggleでONにするため一旦false
+                toggleBurnInProtection(false);
+            }
+
+            // 画面復帰時にWake Lockを再取得
+            document.addEventListener('visibilitychange', async () => {
+                if (STATE.wakeLockEnabled && document.visibilityState === 'visible') {
+                    await requestWakeLock(false);
+                }
+            });
+        });
+
+        /**
+         * ==========================================
+         * 1. 時計・日付・時間帯アンビエント背景
+         * ==========================================
+         */
+        function updateClock() {
+            const now = new Date();
+            const h = now.getHours();
+            const m = now.getMinutes();
+            const s = now.getSeconds();
+
+            document.getElementById('clock-hours').textContent = String(h).padStart(2, '0');
+            document.getElementById('clock-minutes').textContent = String(m).padStart(2, '0');
+            document.getElementById('clock-seconds').textContent = String(s).padStart(2, '0');
+
+            // コロンの控えめな点滅
+            const colon = document.getElementById('clock-colon');
+            colon.style.opacity = s % 2 === 0 ? '0.85' : '0.35';
+
+            // 日付表示
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const date = now.getDate();
+            const dayStr = DAYS_JP[now.getDay()];
+            document.getElementById('date-display').textContent = `${year}年${month}月${date}日 (${dayStr})`;
+
+            // 時間帯に応じた挨拶とアンビエント背景の更新
+            updateTimePeriod(h);
+        }
+
+        let currentPeriod = '';
+        function updateTimePeriod(hour) {
+            let period = 'night';
+            let greeting = 'おやすみなさい';
+            let iconName = 'moon';
+
+            if (hour >= 5 && hour < 11) {
+                period = 'morning';
+                greeting = 'おはようございます';
+                iconName = 'sunrise';
+            } else if (hour >= 11 && hour < 16) {
+                period = 'day';
+                greeting = 'こんにちは';
+                iconName = 'sun';
+            } else if (hour >= 16 && hour < 20) {
+                period = 'evening';
+                greeting = 'お疲れさまです';
+                iconName = 'sunset';
+            } else {
+                period = 'night';
+                greeting = 'こんばんは';
+                iconName = 'moon';
+            }
+
+            if (period !== currentPeriod) {
+                currentPeriod = period;
+                document.getElementById('greeting-text').textContent = greeting;
+                const iconEl = document.getElementById('time-period-icon');
+                iconEl.setAttribute('data-lucide', iconName);
+                lucide.createIcons();
+
+                if (STATE.theme === 'ambient') {
+                    applyAmbientGradient(period);
+                }
+            }
+        }
+
+        function applyAmbientGradient(period) {
+            const body = document.body;
+            body.classList.remove('bg-morning', 'bg-day', 'bg-evening', 'bg-night');
+            body.classList.add(`bg-${period}`);
+        }
+
+        /**
+         * ==========================================
+         * テーマ切り替え
+         * ==========================================
+         */
+        function setTheme(themeName, showNotice = true) {
+            STATE.theme = themeName;
+            localStorage.setItem('sd_theme', themeName);
+
+            const body = document.body;
+            body.classList.remove('theme-minimal-dark', 'theme-warm-light', 'theme-retro', 'bg-morning', 'bg-day', 'bg-evening', 'bg-night');
+
+            if (themeName === 'ambient') {
+                applyAmbientGradient(currentPeriod || 'night');
+            } else {
+                body.classList.add(`theme-${themeName}`);
+            }
+
+            // ボタンのアクティブ状態更新
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.dataset.themeBtn === themeName) {
+                    btn.classList.remove('opacity-60');
+                    btn.classList.add('ring-1', 'ring-current');
+                } else {
+                    btn.classList.add('opacity-60');
+                    btn.classList.remove('ring-1', 'ring-current');
+                }
+            });
+
+            if (showNotice) {
+                const labels = {
+                    'ambient': 'アンビエント',
+                    'minimal-dark': 'ミニマルダーク',
+                    'warm-light': 'ウォームライト',
+                    'retro': 'レトロ時計'
+                };
+                showToast(`テーマ: ${labels[themeName]}`);
+            }
+        }
+
+        /**
+         * ==========================================
+         * ウィジェット切り替え（タブ＆スワイプ）
+         * ==========================================
+         */
+        const WIDGET_ORDER = ['weather', 'timer', 'memo'];
+
+        function switchWidget(widgetName) {
+            STATE.activeWidget = widgetName;
+
+            WIDGET_ORDER.forEach(name => {
+                const panel = document.getElementById(`panel-${name}`);
+                const tab = document.getElementById(`tab-${name}`);
+                if (name === widgetName) {
+                    panel.classList.remove('hidden');
+                    panel.classList.add('flex');
+                    tab.classList.add('bg-white/20', 'shadow-sm');
+                    tab.classList.remove('opacity-65');
+                } else {
+                    panel.classList.add('hidden');
+                    panel.classList.remove('flex');
+                    tab.classList.remove('bg-white/20', 'shadow-sm');
+                    tab.classList.add('opacity-65');
+                }
+            });
+        }
+
+        function initSwipeGestures() {
+            const card = document.getElementById('widget-card');
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            card.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            card.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].screenX - touchStartX;
+                const dy = e.changedTouches[0].screenY - touchStartY;
+
+                // 横方向のスワイプが十分大きく、縦スクロールでない場合のみ反応
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                    const idx = WIDGET_ORDER.indexOf(STATE.activeWidget);
+                    if (dx < 0 && idx < WIDGET_ORDER.length - 1) {
+                        switchWidget(WIDGET_ORDER[idx + 1]);
+                    } else if (dx > 0 && idx > 0) {
+                        switchWidget(WIDGET_ORDER[idx - 1]);
+                    }
+                }
+            }, { passive: true });
+        }
+
+        /**
+         * ==========================================
+         * 2. 天気ウィジェット (Open-Meteo API)
+         * ==========================================
+         */
+        function initWeather() {
+            const select = document.getElementById('city-select');
+            select.value = STATE.city;
+            fetchWeather(false);
+            // 30分ごとに自動更新
+            setInterval(() => fetchWeather(false), 30 * 60 * 1000);
+        }
+
+        function handleCityChange() {
+            const val = document.getElementById('city-select').value;
+            STATE.city = val;
+            localStorage.setItem('sd_city', val);
+            fetchWeather(true);
+        }
+
+        async function fetchWeather(isManual = false) {
+            const refreshIcon = document.getElementById('weather-refresh-icon');
+            refreshIcon.classList.add('animate-spin');
+
+            try {
+                let lat, lon;
+                if (STATE.city === 'geo') {
+                    const pos = await getGeolocation();
+                    lat = pos.coords.latitude;
+                    lon = pos.coords.longitude;
+                } else {
+                    const c = CITIES[STATE.city] || CITIES.tokyo;
+                    lat = c.lat;
+                    lon = c.lon;
+                }
+
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('API Error');
+                const data = await res.json();
+
+                const temp = Math.round(data.current.temperature_2m);
+                const code = data.current.weather_code;
+                const max = Math.round(data.daily.temperature_2m_max[0]);
+                const min = Math.round(data.daily.temperature_2m_min[0]);
+
+                renderWeather(temp, max, min, code, 'Open-Meteo');
+                if (isManual) showToast('天気を更新しました');
+            } catch (err) {
+                console.warn('天気取得エラー（デモデータを使用します）:', err);
+                // フォールバック用のデモデータ
+                renderWeather(14, 17, 7, 1, 'デモデータ (オフライン)');
+                if (isManual) showToast('オフラインのためデモデータを表示中');
+            } finally {
+                setTimeout(() => refreshIcon.classList.remove('animate-spin'), 500);
+            }
+        }
+
+        function getGeolocation() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error('Geolocation not supported'));
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
+            });
+        }
+
+        function renderWeather(temp, max, min, code, sourceText) {
+            document.getElementById('weather-temp').textContent = temp;
+            document.getElementById('weather-max').textContent = max;
+            document.getElementById('weather-min').textContent = min;
+            document.getElementById('weather-source').textContent = sourceText;
+
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('weather-updated').textContent = `${hh}:${mm} 更新`;
+
+            // WMO Weather Code のマッピング
+            const weatherInfo = mapWmoCode(code);
+            document.getElementById('weather-desc').textContent = weatherInfo.label;
+
+            const iconEl = document.getElementById('weather-main-icon');
+            iconEl.setAttribute('data-lucide', weatherInfo.icon);
+            lucide.createIcons();
+        }
+
+        function mapWmoCode(code) {
+            if (code === 0) return { label: '快晴', icon: 'sun' };
+            if (code === 1 || code === 2) return { label: '晴れ時々くもり', icon: 'cloud-sun' };
+            if (code === 3) return { label: 'くもり', icon: 'cloud' };
+            if (code === 45 || code === 48) return { label: '霧', icon: 'cloud-fog' };
+            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { label: '雨', icon: 'cloud-rain' };
+            if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: '雪', icon: 'snowflake' };
+            if (code >= 95) return { label: '雷雨', icon: 'cloud-lightning' };
+            return { label: '晴れ', icon: 'sun' };
+        }
+
+        /**
+         * ==========================================
+         * 3. 簡易タイマー＆ポモドーロ
+         * ==========================================
+         */
+        function startPresetTimer(minutes) {
+            stopTimerInterval();
+            STATE.timerTotalSeconds = minutes * 60;
+            STATE.timerRemainingSeconds = minutes * 60;
+            updateTimerDisplay();
+            startTimerInterval();
+            showToast(`${minutes}分タイマーを開始しました`);
+        }
+
+        function toggleTimer() {
+            if (STATE.timerRunning) {
+                stopTimerInterval();
+            } else {
+                if (STATE.timerRemainingSeconds <= 0) {
+                    STATE.timerRemainingSeconds = STATE.timerTotalSeconds;
+                }
+                startTimerInterval();
+            }
+        }
+
+        function startTimerInterval() {
+            STATE.timerRunning = true;
+            updateTimerControls();
+            document.getElementById('timer-status-badge').textContent = 'RUNNING';
+
+            STATE.timerInterval = setInterval(() => {
+                STATE.timerRemainingSeconds--;
+                updateTimerDisplay();
+
+                if (STATE.timerRemainingSeconds <= 0) {
+                    stopTimerInterval();
+                    document.getElementById('timer-status-badge').textContent = 'TIME UP!';
+                    playChimeSound();
+                    showToast('タイマーが終了しました！');
+                }
+            }, 1000);
+        }
+
+        function stopTimerInterval() {
+            clearInterval(STATE.timerInterval);
+            STATE.timerInterval = null;
+            STATE.timerRunning = false;
+            updateTimerControls();
+            if (STATE.timerRemainingSeconds > 0) {
+                document.getElementById('timer-status-badge').textContent = 'PAUSED';
+            }
+        }
+
+        function resetTimer() {
+            stopTimerInterval();
+            STATE.timerRemainingSeconds = STATE.timerTotalSeconds;
+            document.getElementById('timer-status-badge').textContent = 'READY';
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(STATE.timerRemainingSeconds / 60);
+            const s = STATE.timerRemainingSeconds % 60;
+            document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+            const pct = STATE.timerTotalSeconds > 0
+                ? (STATE.timerRemainingSeconds / STATE.timerTotalSeconds) * 100
+                : 0;
+            document.getElementById('timer-progress').style.width = `${pct}%`;
+        }
+
+        function updateTimerControls() {
+            const textEl = document.getElementById('timer-toggle-text');
+            const iconEl = document.getElementById('timer-toggle-icon');
+            if (STATE.timerRunning) {
+                textEl.textContent = '一時停止';
+                iconEl.setAttribute('data-lucide', 'pause');
+            } else {
+                textEl.textContent = 'スタート';
+                iconEl.setAttribute('data-lucide', 'play');
+            }
+            lucide.createIcons();
+        }
+
+        // Web Audio APIで優しいチャイム音を鳴らす（外部ファイル不要）
+        function playChimeSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i * 0.18 + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.8);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.18);
+                    osc.stop(ctx.currentTime + i * 0.18 + 0.85);
+                });
+            } catch (e) {
+                console.warn('Audio playback skipped:', e);
+            }
+        }
+
+        /**
+         * ==========================================
+         * 4. クイックメモ (localStorage)
+         * ==========================================
+         */
+        function initMemo() {
+            const input = document.getElementById('memo-input');
+            const saved = localStorage.getItem('sd_memo') || '';
+            input.value = saved;
+            updateMemoMeta(saved);
+
+            input.addEventListener('input', (e) => {
+                const val = e.target.value;
+                localStorage.setItem('sd_memo', val);
+                updateMemoMeta(val);
+            });
+        }
+
+        function updateMemoMeta(text) {
+            document.getElementById('memo-char-count').textContent = `${text.length} 文字`;
+            document.getElementById('memo-save-status').textContent = '自動保存済み';
+        }
+
+        function clearMemo() {
+            const input = document.getElementById('memo-input');
+            if (!input.value) return;
+            input.value = '';
+            localStorage.removeItem('sd_memo');
+            updateMemoMeta('');
+            showToast('メモをクリアしました');
+        }
+
+        /**
+         * ==========================================
+         * 5. スマホ常時表示ユーティリティ機能
+         * ==========================================
+         */
+        // スリープ防止 (Screen Wake Lock API)
+        async function toggleWakeLock() {
+            if (STATE.wakeLockEnabled) {
+                if (STATE.wakeLock) {
+                    await STATE.wakeLock.release();
+                    STATE.wakeLock = null;
+                }
+                STATE.wakeLockEnabled = false;
+                updateWakeLockUI(false);
+                showToast('スリープ防止をOFFにしました');
+            } else {
+                await requestWakeLock(true);
+            }
+        }
+
+        async function requestWakeLock(showNotice = true) {
+            if (!('wakeLock' in navigator)) {
+                if (showNotice) showToast('このブラウザはスリープ防止APIに非対応です');
+                return;
+            }
+            try {
+                STATE.wakeLock = await navigator.wakeLock.request('screen');
+                STATE.wakeLockEnabled = true;
+                updateWakeLockUI(true);
+                if (showNotice) showToast('画面スリープ防止をONにしました');
+
+                STATE.wakeLock.addEventListener('release', () => {
+                    if (!STATE.wakeLockEnabled) updateWakeLockUI(false);
+                });
+            } catch (err) {
+                console.warn('Wake Lock error:', err);
+                if (showNotice) showToast('スリープ防止の有効化に失敗しました');
+            }
+        }
+
+        function updateWakeLockUI(isActive) {
+            const dot = document.getElementById('wakelock-dot');
+            const btn = document.getElementById('btn-wakelock');
+            if (isActive) {
+                dot.classList.remove('bg-zinc-400');
+                dot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+                btn.classList.add('bg-white/15');
+            } else {
+                dot.classList.add('bg-zinc-400');
+                dot.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+                btn.classList.remove('bg-white/15');
+            }
+        }
+
+        // 焼き付き防止モード（2分ごとに数ピクセルだけゆっくり位置をシフト）
+        function toggleBurnInProtection(showNotice = true) {
+            STATE.burnInEnabled = !STATE.burnInEnabled;
+            localStorage.setItem('sd_burnin', STATE.burnInEnabled);
+
+            const btn = document.getElementById('btn-burnin');
+            const container = document.getElementById('main-container');
+
+            if (STATE.burnInEnabled) {
+                btn.classList.remove('opacity-70');
+                btn.classList.add('bg-white/15', 'text-emerald-300');
+                const shiftPosition = () => {
+                    const x = Math.floor(Math.random() * 13) - 6; // -6px ~ +6px
+                    const y = Math.floor(Math.random() * 13) - 6;
+                    container.style.transform = `translate(${x}px, ${y}px)`;
+                };
+                shiftPosition();
+                STATE.burnInInterval = setInterval(shiftPosition, 90 * 1000);
+                if (showNotice) showToast('焼き付き防止モード ON');
+            } else {
+                btn.classList.add('opacity-70');
+                btn.classList.remove('bg-white/15', 'text-emerald-300');
+                clearInterval(STATE.burnInInterval);
+                container.style.transform = 'translate(0px, 0px)';
+                if (showNotice) showToast('焼き付き防止モード OFF');
+            }
+        }
+
+        // ナイトモード（擬似輝度低下オーバーレイ）
+        function toggleNightMode() {
+            STATE.nightMode = !STATE.nightMode;
+            const overlay = document.getElementById('night-overlay');
+            const btn = document.getElementById('btn-night');
+
+            if (STATE.nightMode) {
+                overlay.style.opacity = '0.62';
+                btn.classList.remove('opacity-70');
+                btn.classList.add('bg-white/15', 'text-indigo-300');
+                showToast('ナイトモード ON（画面輝度を下げました）');
+            } else {
+                overlay.style.opacity = '0';
+                btn.classList.add('opacity-70');
+                btn.classList.remove('bg-white/15', 'text-indigo-300');
+                showToast('ナイトモード OFF');
+            }
+        }
+
+        // フルスクリーン切替
+        function toggleFullscreen() {
+            const icon = document.getElementById('fullscreen-icon');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    icon.setAttribute('data-lucide', 'minimize');
+                    lucide.createIcons();
+                }).catch(() => {
+                    showToast('フルスクリーン切替がブラウザにより制限されています');
+                });
+            } else {
+                document.exitFullscreen().then(() => {
+                    icon.setAttribute('data-lucide', 'maximize');
+                    lucide.createIcons();
+                });
+            }
+        }
+
+        // ユーティリティバーの自動フェード処理
+        function initUtilityAutoDim() {
+            const bar = document.getElementById('utility-bar');
+            const wakeBar = () => {
+                bar.classList.remove('dimmed');
+                clearTimeout(STATE.utilityTimeout);
+                STATE.utilityTimeout = setTimeout(() => {
+                    bar.classList.add('dimmed');
+                }, 4500);
+            };
+
+            ['mousemove', 'touchstart', 'click'].forEach(evt => {
+                document.addEventListener(evt, wakeBar, { passive: true });
+            });
+            wakeBar();
+        }
+
+        /**
+         * ==========================================
+         * トースト通知ヘルパー
+         * ==========================================
+         */
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-black/75 text-white backdrop-blur-md border border-white/15 shadow-lg transition-all duration-300 opacity-0 -translate-y-2';
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', '-translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+    </script>
+</body>
+</html>
