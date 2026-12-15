@@ -1,0 +1,3733 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CODE://ROYALE — 自律AIプログラミング × バトルロイヤル</title>
+<style>
+  :root {
+    --bg-deep: #06090f;
+    --bg-panel: #0c121d;
+    --bg-panel-trans: rgba(10, 16, 26, 0.88);
+    --border-dim: rgba(0, 240, 255, 0.22);
+    --border-bright: rgba(0, 240, 255, 0.65);
+    --cyan: #00f0ff;
+    --green: #00ff88;
+    --red: #ff3355;
+    --amber: #ffb800;
+    --purple: #b86bff;
+    --text-main: #e2f1ff;
+    --text-dim: #7b93ad;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  textarea, input {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--mono);
+  }
+
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  #top-bar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background: rgba(6, 10, 18, 0.92);
+    border-bottom: 1px solid var(--border-dim);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .controls-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+  }
+
+  .key-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    background: rgba(0, 240, 255, 0.08);
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .auto-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid rgba(0, 255, 136, 0.35);
+    border-radius: 4px;
+    background: rgba(0, 255, 136, 0.09);
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+  }
+
+  .stat-pill strong {
+    color: var(--green);
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-dim);
+    background: rgba(0, 240, 255, 0.08);
+    color: var(--cyan);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: rgba(0, 240, 255, 0.2);
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-green {
+    border-color: rgba(0, 255, 136, 0.4);
+    background: rgba(0, 255, 136, 0.12);
+    color: var(--green);
+  }
+  .btn-green:hover:not(:disabled) {
+    background: rgba(0, 255, 136, 0.24);
+    border-color: var(--green);
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+  }
+
+  .btn-red {
+    border-color: rgba(255, 51, 85, 0.45);
+    background: rgba(255, 51, 85, 0.12);
+    color: var(--red);
+  }
+  .btn-red:hover:not(:disabled) {
+    background: rgba(255, 51, 85, 0.25);
+    border-color: var(--red);
+  }
+
+  .btn-amber {
+    border-color: rgba(255, 184, 0, 0.45);
+    background: rgba(255, 184, 0, 0.12);
+    color: var(--amber);
+  }
+  .btn-amber:hover:not(:disabled) {
+    background: rgba(255, 184, 0, 0.25);
+    border-color: var(--amber);
+  }
+
+  /* Main Arena Wrapper */
+  #stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #0d1624 0%, #05080e 100%);
+  }
+
+  #game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Syntax Error Banner (Edge Alert) */
+  #syntax-error-banner {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 25;
+    display: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    background: rgba(35, 6, 12, 0.92);
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 16px rgba(255, 51, 85, 0.4);
+    pointer-events: none;
+  }
+
+  #syntax-error-banner.visible {
+    display: block;
+    animation: pulseErr 1.2s infinite ease-in-out;
+  }
+
+  @keyframes pulseErr {
+    0%, 100% { box-shadow: 0 0 10px rgba(255, 51, 85, 0.35); }
+    50% { box-shadow: 0 0 22px rgba(255, 51, 85, 0.75); }
+  }
+
+  /* Build Status Pill */
+  #build-status-banner {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 24;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    background: rgba(5, 22, 16, 0.9);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+    pointer-events: none;
+  }
+
+  #build-status-banner.visible {
+    display: flex;
+  }
+
+  .build-bar-track {
+    width: 120px;
+    height: 8px;
+    background: rgba(0, 255, 136, 0.15);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .build-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  /* Toast Container */
+  #toast-container {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    max-width: 340px;
+  }
+
+  .toast {
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: rgba(8, 15, 25, 0.94);
+    border-left: 3px solid var(--cyan);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    color: var(--text-main);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    animation: toastIn 0.2s ease-out;
+  }
+  .toast.success { border-left-color: var(--green); color: #ccffea; }
+  .toast.error { border-left-color: var(--red); color: #ffd0d8; }
+  .toast.warn { border-left-color: var(--amber); color: #ffefc2; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Mode Switcher Tabs (DSL / SCRIPT / BLOCK) */
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .mode-tab {
+    padding: 4px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .mode-tab:hover {
+    color: var(--text-main);
+  }
+
+  .mode-tab.active {
+    background: rgba(0, 240, 255, 0.18);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .mode-tab[data-mode="script"].active {
+    background: rgba(184, 107, 255, 0.2);
+    border-color: var(--purple);
+    color: #dfb8ff;
+  }
+
+  .mode-tab[data-mode="block"].active {
+    background: rgba(0, 255, 136, 0.18);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* Block Builder UI */
+  .block-editor-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(3, 8, 15, 0.72);
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    border-radius: 6px;
+    padding: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .block-editor-wrap.active {
+    display: flex;
+  }
+
+  .block-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .block-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    padding: 5px 6px;
+    border-radius: 5px;
+    background: rgba(0, 240, 255, 0.06);
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    font-size: 11px;
+  }
+
+  .block-row.kind-cmd {
+    background: rgba(0, 255, 136, 0.06);
+    border-color: rgba(0, 255, 136, 0.25);
+  }
+
+  .block-idx {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-dim);
+    min-width: 16px;
+  }
+
+  .block-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: rgba(0, 240, 255, 0.18);
+    color: var(--cyan);
+  }
+
+  .block-row.kind-cmd .block-tag {
+    background: rgba(0, 255, 136, 0.18);
+    color: var(--green);
+  }
+
+  .block-select, .block-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #08111f;
+    color: var(--text-main);
+    outline: none;
+  }
+
+  .block-select:focus, .block-num:focus {
+    border-color: var(--cyan);
+  }
+
+  .block-num {
+    width: 58px;
+  }
+
+  .block-arrow {
+    color: var(--amber);
+    font-weight: 700;
+    padding: 0 2px;
+  }
+
+  .block-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 3px;
+  }
+
+  .block-mini-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .block-mini-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: rgba(0, 240, 255, 0.18);
+  }
+
+  .block-mini-btn.del:hover {
+    border-color: var(--red);
+    background: rgba(255, 51, 85, 0.25);
+    color: #fff;
+  }
+
+  .block-mini-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .block-add-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+  }
+
+  .block-empty {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 12px 4px;
+  }
+
+  /* Terminal Translucent Overlay (Realtime Code Editor) */
+  #terminal-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.26);
+    pointer-events: auto;
+  }
+
+  #terminal-overlay.open {
+    display: flex;
+  }
+
+  .terminal-window {
+    width: min(640px, 95vw);
+    max-height: 88vh;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(3px);
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    box-shadow: 0 0 32px rgba(0, 255, 136, 0.22), inset 0 0 20px rgba(0, 255, 136, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(0, 255, 136, 0.12);
+    border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .terminal-warning {
+    font-size: 11px;
+    color: var(--amber);
+    font-weight: 600;
+    animation: pulseWarn 1.4s infinite;
+  }
+
+  @keyframes pulseWarn {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .terminal-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 14px 0;
+  }
+
+  .term-tab {
+    flex: 1;
+    padding: 6px 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .term-tab.active {
+    background: rgba(0, 255, 136, 0.16);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .terminal-body {
+    padding: 10px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .dsl-ref {
+    font-size: 11px;
+    color: #9ec4b4;
+    line-height: 1.5;
+    background: rgba(0, 0, 0, 0.48);
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 255, 136, 0.18);
+  }
+
+  .dsl-ref code {
+    color: var(--cyan);
+  }
+
+  #terminal-textarea {
+    width: 100%;
+    height: 185px;
+    padding: 10px;
+    background: rgba(2, 8, 12, 0.68);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    border-radius: 5px;
+    color: #b8ffe0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+  }
+
+  #terminal-textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+  }
+
+  .terminal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-wrap: wrap;
+  }
+
+  .term-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* Debug Side Panel */
+  #debug-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(390px, 94vw);
+    z-index: 30;
+    background: rgba(9, 14, 24, 0.95);
+    backdrop-filter: blur(6px);
+    border-left: 1px solid var(--border-bright);
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+  }
+
+  #debug-panel.open {
+    transform: translateX(0);
+  }
+
+  .debug-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: rgba(0, 240, 255, 0.08);
+    border-bottom: 1px solid var(--border-dim);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .debug-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .debug-section {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .debug-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  .debug-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .debug-btn-row .btn {
+    flex: 1;
+    min-width: 90px;
+    text-align: center;
+  }
+
+  .bot-selector {
+    display: flex;
+    gap: 5px;
+  }
+
+  .bot-tab {
+    flex: 1;
+    padding: 5px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 51, 85, 0.3);
+    background: rgba(255, 51, 85, 0.08);
+    color: #ff99aa;
+    cursor: pointer;
+  }
+
+  .bot-tab.active {
+    background: rgba(255, 51, 85, 0.25);
+    border-color: var(--red);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(255, 51, 85, 0.35);
+  }
+
+  #bot-code-editor {
+    width: 100%;
+    height: 145px;
+    padding: 8px;
+    background: #050911;
+    border: 1px solid rgba(255, 51, 85, 0.35);
+    border-radius: 4px;
+    color: #ffdce2;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+
+  #bot-code-editor:focus {
+    border-color: var(--red);
+  }
+
+  .bot-status-line {
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  #mini-console {
+    height: 140px;
+    overflow-y: auto;
+    background: #04070d;
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .log-entry {
+    margin-bottom: 2px;
+    word-break: break-all;
+  }
+  .log-player { color: var(--cyan); }
+  .log-bot { color: #ff7790; }
+  .log-sys { color: var(--green); }
+  .log-err { color: var(--red); font-weight: 700; }
+
+  /* Bottom HUD */
+  #bottom-hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 14px;
+    background: rgba(6, 10, 18, 0.94);
+    border-top: 1px solid var(--border-dim);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .hud-gauges {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .gauge-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 120px;
+  }
+
+  .gauge-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .gauge-label span:last-child {
+    color: var(--text-main);
+    font-weight: 700;
+  }
+
+  .gauge-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    transition: width 0.08s linear;
+  }
+
+  #hp-fill { background: linear-gradient(90deg, #0088ff, #00f0ff); }
+  #ammo-fill { background: linear-gradient(90deg, #00b866, #00ff88); }
+  #cpu-fill { background: linear-gradient(90deg, #ffaa00, #ff4455); }
+
+  .cartridge-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cart-slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .cart-slot:hover {
+    border-color: rgba(0, 240, 255, 0.5);
+    color: var(--text-main);
+  }
+
+  .cart-slot.active {
+    background: rgba(0, 240, 255, 0.16);
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+  }
+
+  .cart-slot.has-error {
+    border-color: var(--red);
+    background: rgba(255, 51, 85, 0.16);
+    color: #ff99aa;
+  }
+
+  .cart-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: rgba(0, 240, 255, 0.18);
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .cart-mode-pill {
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .cart-slot.has-error .cart-key {
+    background: rgba(255, 51, 85, 0.3);
+    color: var(--red);
+  }
+
+  /* Pre-Match Lobby Overlay */
+  #lobby-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 38;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(5, 9, 16, 0.82);
+    backdrop-filter: blur(4px);
+  }
+
+  #lobby-overlay.open {
+    display: flex;
+  }
+
+  .lobby-window {
+    width: min(780px, 96vw);
+    max-height: min(670px, 90vh);
+    background: rgba(10, 16, 28, 0.96);
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.22), inset 0 0 24px rgba(0, 240, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .lobby-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(0, 240, 255, 0.09);
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .lobby-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+  }
+
+  .lobby-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .lobby-body {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .lobby-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .lobby-tab {
+    flex: 1;
+    padding: 7px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .lobby-tab.active {
+    background: rgba(0, 240, 255, 0.16);
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+  }
+
+  .lobby-tab.has-error {
+    border-color: var(--red);
+    color: #ff99aa;
+  }
+
+  .lobby-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+
+  #lobby-validation {
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  #lobby-textarea {
+    width: 100%;
+    height: 195px;
+    padding: 10px 12px;
+    background: #050a12;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 6px;
+    color: #c8f7ff;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+  }
+
+  #lobby-textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  }
+
+  .lobby-bot-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .bot-count-group {
+    display: flex;
+    gap: 4px;
+  }
+
+  .bot-count-btn {
+    padding: 4px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 51, 85, 0.3);
+    background: rgba(255, 51, 85, 0.08);
+    color: #ff99aa;
+    cursor: pointer;
+  }
+
+  .bot-count-btn.active {
+    background: rgba(255, 51, 85, 0.28);
+    border-color: var(--red);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(255, 51, 85, 0.35);
+  }
+
+  .lobby-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.42);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-wrap: wrap;
+  }
+
+  /* Match Result Overlay */
+  #result-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 8, 14, 0.78);
+    backdrop-filter: blur(4px);
+  }
+
+  #result-overlay.visible {
+    display: flex;
+  }
+
+  .result-card {
+    text-align: center;
+    padding: 28px 36px;
+    border-radius: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.25);
+    max-width: 90vw;
+  }
+
+  .result-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .result-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+  }
+
+  /* On-Screen Terminal Access Button (shown when player AI is near a terminal) */
+  #touch-edit-btn {
+    position: absolute;
+    bottom: 18px;
+    right: 18px;
+    z-index: 22;
+    display: none;
+    padding: 10px 16px;
+    font-size: 13px;
+    box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+  }
+
+  #touch-edit-btn.visible {
+    display: block;
+  }
+
+  @media (max-width: 720px) {
+    .controls-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top Bar -->
+  <header id="top-bar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>CODE://ROYALE</span>
+    </div>
+    <div class="controls-hint">
+      <span class="auto-badge">100% 自律AIバトロワ</span>
+      <span><span class="key-badge">1-3</span>カートリッジ切替</span>
+      <span><span class="key-badge">E</span>端末近くでリアルタイム編集</span>
+    </div>
+    <div class="top-actions">
+      <div class="stat-pill">生存: <strong id="alive-bots-count">3</strong></div>
+      <button id="btn-lobby" class="btn btn-green" type="button">LOBBY</button>
+      <button id="btn-sound" class="btn" type="button">SFX: ON</button>
+      <button id="btn-debug-toggle" class="btn btn-amber" type="button">DEBUG PANEL</button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Syntax Error Alert -->
+    <div id="syntax-error-banner">SYNTAX ERROR (Line 1)</div>
+
+    <!-- Build Progress Indicator -->
+    <div id="build-status-banner">
+      <span id="build-status-text">COMPILING SLOT [1]...</span>
+      <div class="build-bar-track"><div id="build-bar-fill" class="build-bar-fill"></div></div>
+      <span id="build-timer-text">3.0s</span>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Contextual Terminal Edit Button -->
+    <button id="touch-edit-btn" class="btn btn-green" type="button">[E] 端末アクセス</button>
+
+    <!-- Realtime Terminal Overlay -->
+    <div id="terminal-overlay" role="dialog" aria-label="リアルタイムコード端末">
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <span>// TERMINAL ACCESS — LIVE CARTRIDGE EDITOR</span>
+          <span class="terminal-warning">LIVE: 自律戦闘継続中!</span>
+        </div>
+        <div class="terminal-tabs" id="terminal-tabs">
+          <button class="term-tab active" data-slot="0" type="button">[1] バランス</button>
+          <button class="term-tab" data-slot="1" type="button">[2] 突撃迎撃</button>
+          <button class="term-tab" data-slot="2" type="button">[3] 端末籠城</button>
+        </div>
+        <div class="terminal-body">
+          <div class="mode-bar">
+            <div class="mode-tabs" id="term-mode-tabs">
+              <button class="mode-tab active" data-mode="dsl" type="button">DSL</button>
+              <button class="mode-tab" data-mode="script" type="button">SCRIPT</button>
+              <button class="mode-tab" data-mode="block" type="button">BLOCK</button>
+            </div>
+            <span id="term-validation" style="font-size:11px; font-weight:700; color:var(--green);">SYNTAX OK</span>
+          </div>
+          <div id="term-ref" class="dsl-ref"></div>
+          <textarea id="terminal-textarea" spellcheck="false" autocomplete="off"></textarea>
+          <div id="term-block-editor" class="block-editor-wrap"></div>
+        </div>
+        <div class="terminal-footer">
+          <span class="term-hint">Escでキャンセル / 適用時は3秒ビルドが発生</span>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-term-cancel" class="btn" type="button">閉じる (Esc)</button>
+            <button id="btn-term-compile" class="btn btn-green" type="button">コンパイル＆適用 (3.0s)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Debug Panel -->
+    <aside id="debug-panel" aria-label="デバッグパネル">
+      <div class="debug-header">
+        <span>// DEBUG &amp; AI SANDBOX</span>
+        <button id="btn-debug-close" class="btn" type="button" style="padding:2px 8px;">✕</button>
+      </div>
+      <div class="debug-content">
+        <!-- Test Controls -->
+        <div class="debug-section">
+          <div class="debug-section-title">テスト用コントロール</div>
+          <div class="debug-btn-row">
+            <button id="btn-pause" class="btn btn-amber" type="button">一時停止</button>
+            <button id="btn-heal" class="btn btn-green" type="button">全員HP全回復</button>
+            <button id="btn-respawn" class="btn btn-red" type="button">リスポーン / リセット</button>
+          </div>
+        </div>
+
+        <!-- Bot AI Editor -->
+        <div class="debug-section">
+          <div class="debug-section-title">敵Bot AIエディタ（即時適用）</div>
+          <div class="bot-selector" id="bot-selector">
+            <button class="bot-tab active" data-bot="0" type="button">Bot 1</button>
+            <button class="bot-tab" data-bot="1" type="button">Bot 2</button>
+            <button class="bot-tab" data-bot="2" type="button">Bot 3</button>
+          </div>
+          <div class="bot-status-line">
+            <span id="bot-meta-role">突撃型 (RUSHER)</span>
+            <span id="bot-meta-status" style="color:var(--green);">OK</span>
+          </div>
+          <div class="mode-bar">
+            <div class="mode-tabs" id="bot-mode-tabs">
+              <button class="mode-tab active" data-mode="dsl" type="button">DSL</button>
+              <button class="mode-tab" data-mode="script" type="button">SCRIPT</button>
+              <button class="mode-tab" data-mode="block" type="button">BLOCK</button>
+            </div>
+          </div>
+          <textarea id="bot-code-editor" spellcheck="false" autocomplete="off"></textarea>
+          <div id="bot-block-editor" class="block-editor-wrap"></div>
+          <div class="debug-btn-row">
+            <button id="btn-bot-apply" class="btn btn-red" type="button">Bot AIを即時適用</button>
+          </div>
+        </div>
+
+        <!-- Mini Console -->
+        <div class="debug-section" style="flex:1; min-height:170px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="debug-section-title">実行ログ（ミニコンソール）</span>
+            <button id="btn-clear-log" class="btn" type="button" style="padding:2px 6px; font-size:10px;">CLEAR</button>
+          </div>
+          <div id="mini-console"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Pre-Match Lobby Overlay -->
+    <div id="lobby-overlay" class="open" role="dialog" aria-label="出撃前コード準備ロビー">
+      <div class="lobby-window">
+        <div class="lobby-header">
+          <div>
+            <div class="lobby-title">// PRE-MATCH LOBBY — CARTRIDGE GARAGE</div>
+            <div class="lobby-sub">移動も戦闘も100%コードで自律実行。DSL / SCRIPT / BLOCK を自由に切り替えて出撃準備できます。</div>
+          </div>
+          <span class="stat-pill" style="border-color:rgba(0,240,255,0.35); color:var(--cyan);">STANDBY</span>
+        </div>
+        <div class="lobby-body">
+          <div class="lobby-tabs" id="lobby-tabs">
+            <button class="lobby-tab active" data-slot="0" type="button">[1] バランス</button>
+            <button class="lobby-tab" data-slot="1" type="button">[2] 突撃迎撃</button>
+            <button class="lobby-tab" data-slot="2" type="button">[3] 端末籠城</button>
+          </div>
+
+          <div class="mode-bar">
+            <div class="mode-tabs" id="lobby-mode-tabs">
+              <button class="mode-tab active" data-mode="dsl" type="button">DSL</button>
+              <button class="mode-tab" data-mode="script" type="button">SCRIPT</button>
+              <button class="mode-tab" data-mode="block" type="button">BLOCK</button>
+            </div>
+            <button id="btn-lobby-reset-slot" class="btn" type="button" style="padding:3px 8px; font-size:11px;">このスロットを初期値に戻す</button>
+          </div>
+
+          <div id="lobby-ref" class="dsl-ref" style="border-color:rgba(0,240,255,0.22); color:#a6c8dc;"></div>
+
+          <div class="lobby-status-row">
+            <span id="lobby-validation">SYNTAX OK — 6 / 8 LINES</span>
+            <span class="term-hint">構文エラーがなければ別モードへ自動変換されます</span>
+          </div>
+
+          <textarea id="lobby-textarea" spellcheck="false" autocomplete="off"></textarea>
+          <div id="lobby-block-editor" class="block-editor-wrap"></div>
+        </div>
+        <div class="lobby-footer">
+          <div class="lobby-bot-picker">
+            <span>敵BOT数 (Bot同士も交戦):</span>
+            <div class="bot-count-group" id="lobby-bot-count">
+              <button class="bot-count-btn" data-count="1" type="button">1体 (1v1)</button>
+              <button class="bot-count-btn active" data-count="2" type="button">2体 (3人乱戦)</button>
+              <button class="bot-count-btn" data-count="3" type="button">3体 (4人乱戦)</button>
+            </div>
+          </div>
+          <button id="btn-lobby-start" class="btn btn-green" type="button" style="padding:8px 22px; font-size:13px; font-weight:800;">出撃 / START MATCH ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Overlay -->
+    <div id="result-overlay">
+      <div class="result-card">
+        <div id="result-title" class="result-title" style="color:var(--green);">VICTORY</div>
+        <div id="result-sub" class="result-sub">すべての敵Botプロセスを終了しました。</div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button id="btn-result-lobby" class="btn" type="button" style="padding:9px 18px; font-size:13px;">ロビーでコード編集</button>
+          <button id="btn-play-again" class="btn btn-green" type="button" style="padding:9px 22px; font-size:13px;">リスポーンして再戦</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom HUD -->
+  <footer id="bottom-hud">
+    <div class="hud-gauges">
+      <div class="gauge-box">
+        <div class="gauge-label"><span>HP</span><span id="hud-hp-text">100 / 100</span></div>
+        <div class="gauge-track"><div id="hp-fill" class="gauge-fill" style="width:100%;"></div></div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-label"><span>AMMO / EN</span><span id="hud-ammo-text">100</span></div>
+        <div class="gauge-track"><div id="ammo-fill" class="gauge-fill" style="width:100%;"></div></div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-label"><span>CPU LOAD</span><span id="hud-cpu-text">0 / 8</span></div>
+        <div class="gauge-track"><div id="cpu-fill" class="gauge-fill" style="width:0%;"></div></div>
+      </div>
+    </div>
+
+    <div class="cartridge-bar" id="cartridge-bar">
+      <button class="cart-slot active" data-slot="0" type="button"><span class="cart-key">1</span><span>バランス</span><span class="cart-mode-pill" data-pill="0">DSL</span></button>
+      <button class="cart-slot" data-slot="1" type="button"><span class="cart-key">2</span><span>突撃迎撃</span><span class="cart-mode-pill" data-pill="1">DSL</span></button>
+      <button class="cart-slot" data-slot="2" type="button"><span class="cart-key">3</span><span>端末籠城</span><span class="cart-mode-pill" data-pill="2">DSL</span></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // Constants & Configuration
+  // =========================================================================
+  const WORLD_W = 1200;
+  const WORLD_H = 720;
+  const MAX_CPU_LINES = 8;
+  const BUILD_DURATION = 3.0;
+  const TERMINAL_INTERACT_DIST = 82;
+  const ORBIT_TERM_RADIUS = 56;
+  const MAX_WALLS_PER_OWNER = 4;
+
+  const VAR_OPTIONS = [
+    { value: 'dist', label: 'dist (敵距離)' },
+    { value: 'hp', label: 'hp (自HP)' },
+    { value: 'enemy_hp', label: 'enemy_hp (敵HP)' },
+    { value: 'ammo', label: 'ammo (EN)' },
+    { value: 'term_dist', label: 'term_dist (端末距離)' },
+    { value: 'bullet_dist', label: 'bullet_dist (弾距離)' }
+  ];
+
+  const OP_OPTIONS = ['<', '<=', '>', '>=', '==', '!='];
+
+  const CMD_OPTIONS = [
+    { value: 'SHOOT', label: 'SHOOT (射撃)' },
+    { value: 'BUILD', label: 'BUILD (壁建築)' },
+    { value: 'DASH', label: 'DASH (緊急回避)' },
+    { value: 'APPROACH', label: 'APPROACH (接近)' },
+    { value: 'STRAFE', label: 'STRAFE (横旋回)' },
+    { value: 'RETREAT', label: 'RETREAT (後退)' },
+    { value: 'GO_TERM', label: 'GO_TERM (端末へ移動)' },
+    { value: 'ORBIT_TERM', label: 'ORBIT_TERM (端末旋回)' }
+  ];
+
+  const VALID_VARS = new Set(VAR_OPTIONS.map((v) => v.value));
+  const VALID_OPS = new Set(OP_OPTIONS);
+  const VALID_CMDS = new Set(CMD_OPTIONS.map((c) => c.value));
+
+  const PRESET_CARTRIDGES = [
+    {
+      name: 'バランス',
+      mode: 'dsl',
+      code: [
+        '# バランス(引き撃ち型): 弾回避＋距離維持＋横移動射撃',
+        'IF bullet_dist < 85 THEN DASH',
+        'IF dist < 130 THEN BUILD',
+        'IF dist < 180 THEN RETREAT',
+        'IF dist > 380 THEN APPROACH',
+        'STRAFE',
+        'SHOOT'
+      ].join('\n')
+    },
+    {
+      name: '突撃迎撃',
+      mode: 'dsl',
+      code: [
+        '# 突撃迎撃型: 距離を詰めて壁＋近接連射',
+        'IF bullet_dist < 75 THEN DASH',
+        'IF dist > 165 THEN APPROACH',
+        'IF dist < 215 THEN BUILD',
+        'IF dist < 310 THEN SHOOT',
+        'STRAFE'
+      ].join('\n')
+    },
+    {
+      name: '端末籠城',
+      mode: 'dsl',
+      code: [
+        '# 端末退避＆籠城型: 端末へ走り周囲を旋回しながら迎撃',
+        'IF bullet_dist < 80 THEN DASH',
+        'IF term_dist > 60 THEN GO_TERM',
+        'IF term_dist <= 60 THEN ORBIT_TERM',
+        'IF dist < 190 THEN BUILD',
+        'IF dist < 440 THEN SHOOT'
+      ].join('\n')
+    }
+  ];
+
+  const INITIAL_BOT_SPECS = [
+    {
+      id: 'bot1',
+      name: 'Bot 1',
+      role: '近距離突撃型 (RUSHER)',
+      spawnX: 980,
+      spawnY: 160,
+      mode: 'dsl',
+      code: [
+        '# 近距離突撃型: 詰めて撃つ、ピンチで壁',
+        'IF bullet_dist < 70 THEN DASH',
+        'IF hp < 35 THEN BUILD',
+        'IF dist > 155 THEN APPROACH',
+        'IF dist < 270 THEN SHOOT',
+        'STRAFE'
+      ].join('\n')
+    },
+    {
+      id: 'bot2',
+      name: 'Bot 2',
+      role: '遠距離スナイプ型 (SNIPER)',
+      spawnX: 1020,
+      spawnY: 560,
+      mode: 'dsl',
+      code: [
+        '# 遠距離スナイプ型: 引き撃ちしながら狙撃',
+        'IF bullet_dist < 80 THEN DASH',
+        'IF dist < 210 THEN RETREAT',
+        'IF dist < 260 THEN BUILD',
+        'IF dist > 460 THEN APPROACH',
+        'IF dist <= 560 THEN SHOOT',
+        'STRAFE'
+      ].join('\n')
+    },
+    {
+      id: 'bot3',
+      name: 'Bot 3',
+      role: '遊撃ビルド型 (TACTICIAN)',
+      spawnX: 600,
+      spawnY: 120,
+      mode: 'dsl',
+      code: [
+        '# 遊撃ビルド型: 壁を張りつつ横移動で射撃',
+        'IF dist < 220 THEN BUILD',
+        'IF dist > 330 THEN APPROACH',
+        'IF dist < 150 THEN RETREAT',
+        'STRAFE',
+        'IF ammo >= 24 THEN SHOOT'
+      ].join('\n')
+    }
+  ];
+
+  // =========================================================================
+  // Audio Synthesizer (Pure Web Audio API)
+  // =========================================================================
+  const sfx = {
+    ctx: null,
+    enabled: true,
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    },
+    play(type) {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        if (type === 'shoot') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'build') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.setValueAtTime(260, now + 0.05);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === 'dash') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(720, now + 0.1);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'hit') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else if (type === 'compile_start') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.linearRampToValueAtTime(660, now + 0.15);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'compile_done') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.setValueAtTime(125, now + 0.09);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } else if (type === 'switch') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+      } catch (_) {}
+    }
+  };
+
+  // =========================================================================
+  // Unified Intermediate Representation (IR) Compilers & Converters
+  // (Zero eval / Zero new Function)
+  // =========================================================================
+  function compileDSL(sourceText) {
+    const rawLines = String(sourceText || '').split(/\r?\n/);
+    const instructions = [];
+
+    for (let i = 0; i < rawLines.length; i++) {
+      const lineNum = i + 1;
+      const trimmed = rawLines[i].trim();
+      if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) {
+        continue;
+      }
+
+      if (/^IF\b/i.test(trimmed)) {
+        const match = trimmed.match(/^IF\s+([a-zA-Z_]+)\s*(<=|>=|==|!=|<|>)\s*(-?\d+(?:\.\d+)?)\s+THEN\s+([a-zA-Z_]+)$/i);
+        if (!match) {
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+        }
+        const varName = match[1].toLowerCase();
+        const op = match[2];
+        const value = parseFloat(match[3]);
+        const cmd = match[4].toUpperCase();
+        if (!VALID_VARS.has(varName) || !VALID_OPS.has(op) || Number.isNaN(value) || !VALID_CMDS.has(cmd)) {
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+        }
+        instructions.push({ type: 'IF', line: lineNum, varName, op, value, cmd });
+      } else {
+        const cmd = trimmed.toUpperCase();
+        if (!VALID_CMDS.has(cmd)) {
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+        }
+        instructions.push({ type: 'CMD', line: lineNum, cmd });
+      }
+    }
+
+    return { ok: true, errorLine: null, errorMessage: null, instructions };
+  }
+
+  function parseScriptActionCall(stmt) {
+    const m = stmt.trim().match(/^([a-zA-Z_]+)\s*\(\s*\)\s*;?$/);
+    if (!m) return null;
+    const cmd = m[1].toUpperCase();
+    return VALID_CMDS.has(cmd) ? cmd : null;
+  }
+
+  function parseScriptCondition(condStr) {
+    const m = condStr.trim().match(/^([a-zA-Z_]+)\s*(<=|>=|==|!=|<|>)\s*(-?\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    const varName = m[1].toLowerCase();
+    const op = m[2];
+    const value = parseFloat(m[3]);
+    if (!VALID_VARS.has(varName) || !VALID_OPS.has(op) || Number.isNaN(value)) return null;
+    return { varName, op, value };
+  }
+
+  function compileScript(sourceText) {
+    const rawLines = String(sourceText || '').split(/\r?\n/);
+    const instructions = [];
+    let activeBlockCond = null; // { varName, op, value, openLine }
+
+    for (let i = 0; i < rawLines.length; i++) {
+      const lineNum = i + 1;
+      // Strip inline // or # comments
+      let line = rawLines[i].replace(/\/\/.*$/, '').replace(/#.*$/, '').trim();
+      if (!line) continue;
+
+      // Closing brace for multi-line if block
+      if (line === '}') {
+        if (!activeBlockCond) {
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+        }
+        activeBlockCond = null;
+        continue;
+      }
+
+      // Inside a multi-line if (...) { ... } block
+      if (activeBlockCond) {
+        let closesAfter = false;
+        if (line.endsWith('}')) {
+          closesAfter = true;
+          line = line.slice(0, -1).trim();
+        }
+        if (line) {
+          const cmd = parseScriptActionCall(line);
+          if (!cmd) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          }
+          instructions.push({
+            type: 'IF',
+            line: lineNum,
+            varName: activeBlockCond.varName,
+            op: activeBlockCond.op,
+            value: activeBlockCond.value,
+            cmd
+          });
+        }
+        if (closesAfter) activeBlockCond = null;
+        continue;
+      }
+
+      // Check if (...) statement
+      if (/^if\b/i.test(line)) {
+        // Pattern A: Single-line with braces: if (cond) { cmd(); }
+        const braceSingle = line.match(/^if\s*\(([^)]+)\)\s*\{\s*([^}]+?)\s*\}\s*;?$/i);
+        if (braceSingle) {
+          const cond = parseScriptCondition(braceSingle[1]);
+          if (!cond) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          }
+          // Support one or multiple semicolon-separated calls inside { ... }
+          const subCalls = braceSingle[2].split(';').map((s) => s.trim()).filter(Boolean);
+          if (subCalls.length === 0) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          }
+          for (let k = 0; k < subCalls.length; k++) {
+            const cmd = parseScriptActionCall(subCalls[k]);
+            if (!cmd) {
+              return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+            }
+            instructions.push({ type: 'IF', line: lineNum, varName: cond.varName, op: cond.op, value: cond.value, cmd });
+          }
+          continue;
+        }
+
+        // Pattern B: Multi-line block opening: if (cond) {
+        const braceOpen = line.match(/^if\s*\(([^)]+)\)\s*\{$/i);
+        if (braceOpen) {
+          const cond = parseScriptCondition(braceOpen[1]);
+          if (!cond) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          }
+          activeBlockCond = { ...cond, openLine: lineNum };
+          continue;
+        }
+
+        // Pattern C: Single-line without braces: if (cond) cmd();
+        const noBrace = line.match(/^if\s*\(([^)]+)\)\s+(.+)$/i);
+        if (noBrace) {
+          const cond = parseScriptCondition(noBrace[1]);
+          const cmd = parseScriptActionCall(noBrace[2]);
+          if (!cond || !cmd) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          }
+          instructions.push({ type: 'IF', line: lineNum, varName: cond.varName, op: cond.op, value: cond.value, cmd });
+          continue;
+        }
+
+        return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+      }
+
+      // Standalone function call: shoot();
+      const cmd = parseScriptActionCall(line);
+      if (!cmd) {
+        return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+      }
+      instructions.push({ type: 'CMD', line: lineNum, cmd });
+    }
+
+    if (activeBlockCond) {
+      return {
+        ok: false,
+        errorLine: activeBlockCond.openLine,
+        errorMessage: `SYNTAX ERROR (Line ${activeBlockCond.openLine})`,
+        instructions: []
+      };
+    }
+
+    return { ok: true, errorLine: null, errorMessage: null, instructions };
+  }
+
+  function compileBlocks(blocks) {
+    const list = Array.isArray(blocks) ? blocks.slice(0, MAX_CPU_LINES) : [];
+    const instructions = [];
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const cmd = VALID_CMDS.has(b.cmd) ? b.cmd : 'SHOOT';
+      if (b.kind === 'IF') {
+        const varName = VALID_VARS.has(b.varName) ? b.varName : 'dist';
+        const op = VALID_OPS.has(b.op) ? b.op : '<';
+        const num = Number(b.value);
+        const value = Number.isFinite(num) ? num : 0;
+        instructions.push({ type: 'IF', line: i + 1, varName, op, value, cmd });
+      } else {
+        instructions.push({ type: 'CMD', line: i + 1, cmd });
+      }
+    }
+    return { ok: true, errorLine: null, errorMessage: null, instructions };
+  }
+
+  function compileProgram(mode, code, blocks) {
+    if (mode === 'script') return compileScript(code);
+    if (mode === 'block') return compileBlocks(blocks);
+    return compileDSL(code);
+  }
+
+  function irToDSL(instructions) {
+    return instructions.map((inst) => {
+      if (inst.type === 'IF') {
+        return `IF ${inst.varName} ${inst.op} ${inst.value} THEN ${inst.cmd}`;
+      }
+      return inst.cmd;
+    }).join('\n');
+  }
+
+  function irToScript(instructions) {
+    return instructions.map((inst) => {
+      const fn = inst.cmd.toLowerCase();
+      if (inst.type === 'IF') {
+        return `if (${inst.varName} ${inst.op} ${inst.value}) { ${fn}(); }`;
+      }
+      return `${fn}();`;
+    }).join('\n');
+  }
+
+  function irToBlocks(instructions) {
+    return instructions.slice(0, MAX_CPU_LINES).map((inst) => {
+      if (inst.type === 'IF') {
+        return {
+          kind: 'IF',
+          varName: inst.varName,
+          op: inst.op,
+          value: inst.value,
+          cmd: inst.cmd
+        };
+      }
+      return {
+        kind: 'CMD',
+        varName: 'dist',
+        op: '<',
+        value: 200,
+        cmd: inst.cmd
+      };
+    });
+  }
+
+  function cloneBlocks(blocks) {
+    return (blocks || []).map((b) => ({ ...b }));
+  }
+
+  function createProgramState(mode, code) {
+    const compiled = compileProgram(mode, code, []);
+    const blocks = compiled.ok ? irToBlocks(compiled.instructions) : [];
+    return { mode, code, blocks, compiled };
+  }
+
+  function evaluateCondition(lhs, op, rhs) {
+    switch (op) {
+      case '<': return lhs < rhs;
+      case '>': return lhs > rhs;
+      case '<=': return lhs <= rhs;
+      case '>=': return lhs >= rhs;
+      case '==': return Math.abs(lhs - rhs) < 0.001;
+      case '!=': return Math.abs(lhs - rhs) >= 0.001;
+      default: return false;
+    }
+  }
+
+  function getRefHTML(mode) {
+    if (mode === 'script') {
+      return `JS風スクリプト: <code>if (bullet_dist &lt; 90) { dash(); }</code> ／ <code>if (dist &lt; 200) shoot();</code> ／ <code>strafe();</code><br>` +
+             `変数: <code>dist</code> <code>hp</code> <code>enemy_hp</code> <code>ammo</code> <code>term_dist</code> <code>bullet_dist</code> ／ 関数: <code>shoot()</code> <code>build()</code> <code>dash()</code> <code>approach()</code> <code>strafe()</code> <code>retreat()</code> <code>go_term()</code> <code>orbit_term()</code>`;
+    }
+    if (mode === 'block') {
+      return `ブロックモード: クリック操作だけで安全にAIを構築（構文エラーなし・最大8ブロック）。他モードへ自動変換も可能。`;
+    }
+    return `DSL文法: <code>IF [変数] [&lt; &gt; &lt;= &gt;= == !=] [数値] THEN [命令]</code> または <code>[命令]</code><br>` +
+           `変数: <code>dist</code> <code>hp</code> <code>enemy_hp</code> <code>ammo</code> <code>term_dist</code> <code>bullet_dist</code> ／ 命令: <code>SHOOT</code> <code>BUILD</code> <code>DASH</code> <code>APPROACH</code> <code>STRAFE</code> <code>RETREAT</code> <code>GO_TERM</code> <code>ORBIT_TERM</code>`;
+  }
+
+  // =========================================================================
+  // Reusable Block Builder Renderer
+  // =========================================================================
+  function renderBlockEditor(containerEl, blocks, onChange) {
+    containerEl.innerHTML = '';
+
+    const listEl = document.createElement('div');
+    listEl.className = 'block-list';
+
+    if (blocks.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'block-empty';
+      empty.textContent = 'ブロックがありません。下のボタンから命令を追加してください。';
+      listEl.appendChild(empty);
+    } else {
+      blocks.forEach((blk, idx) => {
+        const row = document.createElement('div');
+        row.className = `block-row ${blk.kind === 'CMD' ? 'kind-cmd' : 'kind-if'}`;
+
+        const idxSpan = document.createElement('span');
+        idxSpan.className = 'block-idx';
+        idxSpan.textContent = `${idx + 1}.`;
+        row.appendChild(idxSpan);
+
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'block-tag';
+        tagSpan.textContent = blk.kind === 'IF' ? 'IF' : '常時';
+        row.appendChild(tagSpan);
+
+        if (blk.kind === 'IF') {
+          const varSel = document.createElement('select');
+          varSel.className = 'block-select';
+          VAR_OPTIONS.forEach((opt) => {
+            const o = document.createElement('option');
+            o.value = opt.value;
+            o.textContent = opt.label;
+            if (opt.value === blk.varName) o.selected = true;
+            varSel.appendChild(o);
+          });
+          varSel.addEventListener('change', () => {
+            blk.varName = varSel.value;
+            onChange();
+          });
+          row.appendChild(varSel);
+
+          const opSel = document.createElement('select');
+          opSel.className = 'block-select';
+          OP_OPTIONS.forEach((op) => {
+            const o = document.createElement('option');
+            o.value = op;
+            o.textContent = op;
+            if (op === blk.op) o.selected = true;
+            opSel.appendChild(o);
+          });
+          opSel.addEventListener('change', () => {
+            blk.op = opSel.value;
+            onChange();
+          });
+          row.appendChild(opSel);
+
+          const numInp = document.createElement('input');
+          numInp.type = 'number';
+          numInp.className = 'block-num';
+          numInp.value = String(blk.value);
+          numInp.addEventListener('input', () => {
+            const v = parseFloat(numInp.value);
+            blk.value = Number.isFinite(v) ? v : 0;
+            onChange();
+          });
+          row.appendChild(numInp);
+        }
+
+        const arrow = document.createElement('span');
+        arrow.className = 'block-arrow';
+        arrow.textContent = '→';
+        row.appendChild(arrow);
+
+        const cmdSel = document.createElement('select');
+        cmdSel.className = 'block-select';
+        CMD_OPTIONS.forEach((opt) => {
+          const o = document.createElement('option');
+          o.value = opt.value;
+          o.textContent = opt.label;
+          if (opt.value === blk.cmd) o.selected = true;
+          cmdSel.appendChild(o);
+        });
+        cmdSel.addEventListener('change', () => {
+          blk.cmd = cmdSel.value;
+          onChange();
+        });
+        row.appendChild(cmdSel);
+
+        const actions = document.createElement('div');
+        actions.className = 'block-actions';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'block-mini-btn';
+        upBtn.textContent = '↑';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => {
+          if (idx <= 0) return;
+          const tmp = blocks[idx - 1];
+          blocks[idx - 1] = blocks[idx];
+          blocks[idx] = tmp;
+          onChange();
+          renderBlockEditor(containerEl, blocks, onChange);
+        });
+        actions.appendChild(upBtn);
+
+        const dnBtn = document.createElement('button');
+        dnBtn.type = 'button';
+        dnBtn.className = 'block-mini-btn';
+        dnBtn.textContent = '↓';
+        dnBtn.disabled = idx === blocks.length - 1;
+        dnBtn.addEventListener('click', () => {
+          if (idx >= blocks.length - 1) return;
+          const tmp = blocks[idx + 1];
+          blocks[idx + 1] = blocks[idx];
+          blocks[idx] = tmp;
+          onChange();
+          renderBlockEditor(containerEl, blocks, onChange);
+        });
+        actions.appendChild(dnBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'block-mini-btn del';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          blocks.splice(idx, 1);
+          onChange();
+          renderBlockEditor(containerEl, blocks, onChange);
+        });
+        actions.appendChild(delBtn);
+
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    containerEl.appendChild(listEl);
+
+    const addBar = document.createElement('div');
+    addBar.className = 'block-add-bar';
+
+    const canAdd = blocks.length < MAX_CPU_LINES;
+
+    const addIfBtn = document.createElement('button');
+    addIfBtn.type = 'button';
+    addIfBtn.className = 'btn';
+    addIfBtn.style.fontSize = '11px';
+    addIfBtn.textContent = `+ IFブロック追加 (${blocks.length}/${MAX_CPU_LINES})`;
+    addIfBtn.disabled = !canAdd;
+    addIfBtn.addEventListener('click', () => {
+      if (blocks.length >= MAX_CPU_LINES) return;
+      blocks.push({ kind: 'IF', varName: 'dist', op: '<', value: 200, cmd: 'SHOOT' });
+      onChange();
+      renderBlockEditor(containerEl, blocks, onChange);
+    });
+    addBar.appendChild(addIfBtn);
+
+    const addCmdBtn = document.createElement('button');
+    addCmdBtn.type = 'button';
+    addCmdBtn.className = 'btn btn-green';
+    addCmdBtn.style.fontSize = '11px';
+    addCmdBtn.textContent = '+ 常時アクション追加';
+    addCmdBtn.disabled = !canAdd;
+    addCmdBtn.addEventListener('click', () => {
+      if (blocks.length >= MAX_CPU_LINES) return;
+      blocks.push({ kind: 'CMD', varName: 'dist', op: '<', value: 200, cmd: 'STRAFE' });
+      onChange();
+      renderBlockEditor(containerEl, blocks, onChange);
+    });
+    addBar.appendChild(addCmdBtn);
+
+    containerEl.appendChild(addBar);
+  }
+
+  // =========================================================================
+  // DOM References & Game State
+  // =========================================================================
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stage-wrap');
+
+  const ui = {
+    aliveBotsCount: document.getElementById('alive-bots-count'),
+    btnLobby: document.getElementById('btn-lobby'),
+    btnSound: document.getElementById('btn-sound'),
+    btnDebugToggle: document.getElementById('btn-debug-toggle'),
+    btnDebugClose: document.getElementById('btn-debug-close'),
+    debugPanel: document.getElementById('debug-panel'),
+    syntaxBanner: document.getElementById('syntax-error-banner'),
+    buildBanner: document.getElementById('build-status-banner'),
+    buildStatusText: document.getElementById('build-status-text'),
+    buildBarFill: document.getElementById('build-bar-fill'),
+    buildTimerText: document.getElementById('build-timer-text'),
+    toastContainer: document.getElementById('toast-container'),
+    touchEditBtn: document.getElementById('touch-edit-btn'),
+
+    // Lobby UI
+    lobbyOverlay: document.getElementById('lobby-overlay'),
+    lobbyTabs: document.getElementById('lobby-tabs'),
+    lobbyModeTabs: document.getElementById('lobby-mode-tabs'),
+    lobbyRef: document.getElementById('lobby-ref'),
+    lobbyValidation: document.getElementById('lobby-validation'),
+    lobbyTextarea: document.getElementById('lobby-textarea'),
+    lobbyBlockEditor: document.getElementById('lobby-block-editor'),
+    lobbyBotCount: document.getElementById('lobby-bot-count'),
+    btnLobbyResetSlot: document.getElementById('btn-lobby-reset-slot'),
+    btnLobbyStart: document.getElementById('btn-lobby-start'),
+
+    // Terminal UI
+    terminalOverlay: document.getElementById('terminal-overlay'),
+    terminalTabs: document.getElementById('terminal-tabs'),
+    termModeTabs: document.getElementById('term-mode-tabs'),
+    termValidation: document.getElementById('term-validation'),
+    termRef: document.getElementById('term-ref'),
+    terminalTextarea: document.getElementById('terminal-textarea'),
+    termBlockEditor: document.getElementById('term-block-editor'),
+    btnTermCancel: document.getElementById('btn-term-cancel'),
+    btnTermCompile: document.getElementById('btn-term-compile'),
+
+    // Debug Bot UI
+    btnPause: document.getElementById('btn-pause'),
+    btnHeal: document.getElementById('btn-heal'),
+    btnRespawn: document.getElementById('btn-respawn'),
+    botSelector: document.getElementById('bot-selector'),
+    botMetaRole: document.getElementById('bot-meta-role'),
+    botMetaStatus: document.getElementById('bot-meta-status'),
+    botModeTabs: document.getElementById('bot-mode-tabs'),
+    botCodeEditor: document.getElementById('bot-code-editor'),
+    botBlockEditor: document.getElementById('bot-block-editor'),
+    btnBotApply: document.getElementById('btn-bot-apply'),
+    btnClearLog: document.getElementById('btn-clear-log'),
+    miniConsole: document.getElementById('mini-console'),
+
+    // HUD & Result
+    hudHpText: document.getElementById('hud-hp-text'),
+    hudAmmoText: document.getElementById('hud-ammo-text'),
+    hudCpuText: document.getElementById('hud-cpu-text'),
+    hpFill: document.getElementById('hp-fill'),
+    ammoFill: document.getElementById('ammo-fill'),
+    cpuFill: document.getElementById('cpu-fill'),
+    cartridgeBar: document.getElementById('cartridge-bar'),
+    resultOverlay: document.getElementById('result-overlay'),
+    resultTitle: document.getElementById('result-title'),
+    resultSub: document.getElementById('result-sub'),
+    btnResultLobby: document.getElementById('btn-result-lobby'),
+    btnPlayAgain: document.getElementById('btn-play-again')
+  };
+
+  const state = {
+    phase: 'lobby', // 'lobby' | 'battle' | 'result'
+    lobbySlot: 0,
+    paused: false,
+    matchOver: false,
+    time: 0,
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    rafId: null,
+    lastFrameTime: 0,
+
+    // Match config
+    botCount: 2,
+    savedBotPrograms: [],
+
+    // Player cartridges
+    cartridges: [],
+    activeSlot: 0,
+
+    // Terminal editor UI draft (does not interrupt active cartridge until 3s build completes)
+    terminalOpen: false,
+    editingSlot: 0,
+    activeTerminalId: null,
+    termDraft: { mode: 'dsl', code: '', blocks: [] },
+
+    // Pending 3-second build job
+    buildJob: null,
+
+    // Debug Bot editor draft
+    selectedBotIdx: 0,
+    botDraft: { mode: 'dsl', code: '', blocks: [] },
+    lastLogAt: {},
+
+    // Entities
+    player: null,
+    bots: [],
+    walls: [],
+    bullets: [],
+    particles: [],
+    ripples: [],
+    terminals: [
+      { id: 'T1', label: 'TERM-A', x: 260, y: 200, size: 42 },
+      { id: 'T2', label: 'TERM-B', x: 880, y: 520, size: 42 }
+    ]
+  };
+
+  function showToast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    ui.toastContainer.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function pushConsoleLog(actorKey, label, text, cls = 'log-sys') {
+    const now = state.time;
+    if (actorKey && state.lastLogAt[actorKey] && now - state.lastLogAt[actorKey] < 0.35) {
+      return;
+    }
+    if (actorKey) state.lastLogAt[actorKey] = now;
+
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${cls}`;
+    const ts = now.toFixed(1).padStart(5, ' ');
+    entry.textContent = `[${ts}s] ${label}: ${text}`;
+    ui.miniConsole.appendChild(entry);
+
+    while (ui.miniConsole.children.length > 60) {
+      ui.miniConsole.removeChild(ui.miniConsole.firstChild);
+    }
+    ui.miniConsole.scrollTop = ui.miniConsole.scrollHeight;
+  }
+
+  function initCartridges() {
+    state.cartridges = PRESET_CARTRIDGES.map((p) => {
+      const prog = createProgramState(p.mode, p.code);
+      return {
+        name: p.name,
+        mode: prog.mode,
+        code: prog.code,
+        blocks: prog.blocks,
+        compiled: prog.compiled
+      };
+    });
+  }
+
+  function initSavedBotPrograms() {
+    state.savedBotPrograms = INITIAL_BOT_SPECS.map((s) => createProgramState(s.mode, s.code));
+  }
+
+  function createActor(opts) {
+    const prog = opts.program || createProgramState('dsl', '');
+    return {
+      id: opts.id,
+      name: opts.name,
+      role: opts.role || '',
+      isPlayer: !!opts.isPlayer,
+      x: opts.x,
+      y: opts.y,
+      vx: 0,
+      vy: 0,
+      radius: 18,
+      hp: opts.isPlayer ? 100 : 80,
+      maxHp: opts.isPlayer ? 100 : 80,
+      ammo: 100,
+      maxAmmo: 100,
+      alive: true,
+      speed: opts.isPlayer ? 195 : 145,
+      shootCd: 0,
+      buildCd: 0,
+      dashCd: 0,
+      dashTimer: 0,
+      dashVx: 0,
+      dashVy: 0,
+      strafeDir: Math.random() < 0.5 ? 1 : -1,
+      strafeTimer: 1.5 + Math.random() * 1.5,
+      aimAngle: 0,
+      cpuLoad: 0,
+      lastAction: '',
+      hitFlash: 0,
+      mode: prog.mode,
+      code: prog.code,
+      blocks: cloneBlocks(prog.blocks),
+      compiled: prog.compiled
+    };
+  }
+
+  function resetMatch(keepCustomCode = true, startInLobby = false) {
+    if (!keepCustomCode || state.cartridges.length === 0) {
+      initCartridges();
+    }
+    if (!keepCustomCode || state.savedBotPrograms.length === 0) {
+      initSavedBotPrograms();
+    } else {
+      state.bots.forEach((b, idx) => {
+        state.savedBotPrograms[idx] = {
+          mode: b.mode,
+          code: b.code,
+          blocks: cloneBlocks(b.blocks),
+          compiled: b.compiled
+        };
+      });
+    }
+
+    state.player = createActor({
+      id: 'player',
+      name: 'PLAYER',
+      isPlayer: true,
+      x: 160,
+      y: 360
+    });
+
+    state.bots = INITIAL_BOT_SPECS.slice(0, state.botCount).map((spec, idx) => {
+      const prog = state.savedBotPrograms[idx] || createProgramState(spec.mode, spec.code);
+      return createActor({
+        id: spec.id,
+        name: spec.name,
+        role: spec.role,
+        isPlayer: false,
+        x: spec.spawnX,
+        y: spec.spawnY,
+        program: prog
+      });
+    });
+
+    if (state.selectedBotIdx >= state.bots.length) {
+      state.selectedBotIdx = 0;
+    }
+
+    state.walls = [];
+    state.bullets = [];
+    state.particles = [];
+    state.ripples = [];
+    state.buildJob = null;
+    state.matchOver = false;
+    state.paused = false;
+    state.phase = startInLobby ? 'lobby' : 'battle';
+
+    ui.btnPause.textContent = '一時停止';
+    ui.resultOverlay.classList.remove('visible');
+    ui.buildBanner.classList.remove('visible');
+    closeTerminalEditor();
+
+    if (startInLobby) {
+      state.lobbySlot = state.activeSlot;
+      ui.lobbyOverlay.classList.add('open');
+      syncLobbyUI();
+    } else {
+      ui.lobbyOverlay.classList.remove('open');
+    }
+
+    loadBotDraftFromSelected();
+    syncBotEditorUI();
+    updateCartridgeHUD();
+    updateHUDValues();
+    pushConsoleLog(null, 'SYS', startInLobby ? 'ロビー待機中（出撃準備）' : '自律バトロワ開始！', 'log-sys');
+  }
+
+  // =========================================================================
+  // Mode Conversion Helper (Shared across Lobby / Terminal / Debug Bot)
+  // =========================================================================
+  function convertEditorMode(targetObj, newMode) {
+    if (targetObj.mode === newMode) return true;
+
+    const currentCompiled = compileProgram(targetObj.mode, targetObj.code, targetObj.blocks);
+    if (!currentCompiled.ok) {
+      sfx.play('error');
+      showToast(`構文エラー (${currentCompiled.errorMessage}) があるため ${newMode.toUpperCase()} へ変換できません`, 'error');
+      return false;
+    }
+
+    const ir = currentCompiled.instructions;
+    targetObj.mode = newMode;
+    if (newMode === 'dsl') {
+      targetObj.code = irToDSL(ir);
+    } else if (newMode === 'script') {
+      targetObj.code = irToScript(ir);
+    } else if (newMode === 'block') {
+      targetObj.blocks = irToBlocks(ir);
+    }
+    targetObj.compiled = compileProgram(targetObj.mode, targetObj.code, targetObj.blocks);
+    return true;
+  }
+
+  // =========================================================================
+  // Geometry, Sensing & Battle Royale Target Selection
+  // =========================================================================
+  function clamp(v, min, max) {
+    return v < min ? min : (v > max ? max : v);
+  }
+
+  function distSq(ax, ay, bx, by) {
+    const dx = ax - bx;
+    const dy = ay - by;
+    return dx * dx + dy * dy;
+  }
+
+  function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+    const closestX = clamp(cx, rx, rx + rw);
+    const closestY = clamp(cy, ry, ry + rh);
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return (dx * dx + dy * dy) < (cr * cr);
+  }
+
+  function resolveCircleRect(actor, wall) {
+    const closestX = clamp(actor.x, wall.x, wall.x + wall.w);
+    const closestY = clamp(actor.y, wall.y, wall.y + wall.h);
+    const dx = actor.x - closestX;
+    const dy = actor.y - closestY;
+    const d2 = dx * dx + dy * dy;
+    const r = actor.radius;
+    if (d2 < r * r) {
+      const d = Math.sqrt(d2) || 0.001;
+      const overlap = r - d;
+      actor.x += (dx / d) * overlap;
+      actor.y += (dy / d) * overlap;
+    }
+  }
+
+  function getAllLivingActors() {
+    const list = [];
+    if (state.player && state.player.alive) list.push(state.player);
+    for (let i = 0; i < state.bots.length; i++) {
+      if (state.bots[i].alive) list.push(state.bots[i]);
+    }
+    return list;
+  }
+
+  // True Battle Royale: find nearest living actor other than self
+  function findNearestEnemy(actor) {
+    const candidates = getAllLivingActors();
+    let nearest = null;
+    let bestD2 = Infinity;
+
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (c.id === actor.id) continue;
+      const d2 = distSq(actor.x, actor.y, c.x, c.y);
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        nearest = c;
+      }
+    }
+    return nearest ? { target: nearest, dist: Math.sqrt(bestD2) } : null;
+  }
+
+  function findNearestTerminalInfo(x, y) {
+    let best = null;
+    let bestD = Infinity;
+    for (let i = 0; i < state.terminals.length; i++) {
+      const t = state.terminals[i];
+      const d = Math.hypot(x - t.x, y - t.y);
+      if (d < bestD) {
+        bestD = d;
+        best = t;
+      }
+    }
+    return best ? { terminal: best, dist: bestD } : null;
+  }
+
+  function findNearestInteractableTerminal(x, y) {
+    const info = findNearestTerminalInfo(x, y);
+    return info && info.dist <= TERMINAL_INTERACT_DIST ? info.terminal : null;
+  }
+
+  function findNearestEnemyBulletDist(actor) {
+    let bestD2 = Infinity;
+    for (let i = 0; i < state.bullets.length; i++) {
+      const b = state.bullets[i];
+      if (b.ownerId === actor.id) continue;
+      const d2 = distSq(actor.x, actor.y, b.x, b.y);
+      if (d2 < bestD2) bestD2 = d2;
+    }
+    return bestD2 === Infinity ? 9999 : Math.sqrt(bestD2);
+  }
+
+  // =========================================================================
+  // Unified Action Execution Engine (Shared by Player & All Bots)
+  // =========================================================================
+  function spawnParticles(x, y, color, count = 8, speed = 130) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.35 + Math.random() * 0.65) * speed;
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.25 + Math.random() * 0.22,
+        maxLife: 0.45,
+        size: 2 + Math.random() * 2.5,
+        color
+      });
+    }
+  }
+
+  function performAction(actor, cmd, nearestEnemy, nearestTerm, lineNum) {
+    // Terminal movement actions do not require an enemy
+    if (cmd === 'GO_TERM') {
+      if (!nearestTerm) return false;
+      const dx = nearestTerm.terminal.x - actor.x;
+      const dy = nearestTerm.terminal.y - actor.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d > 14) {
+        actor.vx += (dx / d) * actor.speed;
+        actor.vy += (dy / d) * actor.speed;
+      }
+      actor.lastAction = 'GO_TERM';
+      pushConsoleLog(actor.id + ':TERM', actor.name, `L${lineNum} → GO_TERM`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'ORBIT_TERM') {
+      if (!nearestTerm) return false;
+      const dx = nearestTerm.terminal.x - actor.x;
+      const dy = nearestTerm.terminal.y - actor.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const nx = dx / d;
+      const ny = dy / d;
+      // Tangential orbit + gentle radial correction toward ORBIT_TERM_RADIUS
+      const tx = -ny * actor.strafeDir;
+      const ty = nx * actor.strafeDir;
+      const radialErr = clamp((d - ORBIT_TERM_RADIUS) / 40, -1, 1);
+      const rx = nx * radialErr * 0.65;
+      const ry = ny * radialErr * 0.65;
+      const len = Math.hypot(tx + rx, ty + ry) || 1;
+      actor.vx += ((tx + rx) / len) * actor.speed * 0.92;
+      actor.vy += ((ty + ry) / len) * actor.speed * 0.92;
+      actor.lastAction = 'ORBIT_TERM';
+      pushConsoleLog(actor.id + ':TERM', actor.name, `L${lineNum} → ORBIT_TERM`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    const target = nearestEnemy ? nearestEnemy.target : null;
+    if (!target) return false;
+
+    const dx = target.x - actor.x;
+    const dy = target.y - actor.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const nx = dx / dist;
+    const ny = dy / dist;
+    actor.aimAngle = Math.atan2(ny, nx);
+
+    if (cmd === 'SHOOT') {
+      if (actor.shootCd > 0 || actor.ammo < 12) return false;
+      actor.shootCd = actor.isPlayer ? 0.34 : 0.68;
+      actor.ammo = Math.max(0, actor.ammo - 12);
+      const bSpeed = actor.isPlayer ? 550 : 410;
+      state.bullets.push({
+        x: actor.x + nx * (actor.radius + 6),
+        y: actor.y + ny * (actor.radius + 6),
+        vx: nx * bSpeed,
+        vy: ny * bSpeed,
+        ownerId: actor.id,
+        ownerName: actor.name,
+        isPlayer: actor.isPlayer,
+        damage: actor.isPlayer ? 16 : 9,
+        radius: 4.5,
+        life: 2.1
+      });
+      sfx.play('shoot');
+      actor.lastAction = 'SHOOT';
+      pushConsoleLog(actor.id + ':SHOOT', actor.name, `L${lineNum} → SHOOT`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'BUILD') {
+      if (actor.buildCd > 0 || actor.ammo < 24) return false;
+      actor.buildCd = 2.4;
+      actor.ammo = Math.max(0, actor.ammo - 24);
+
+      const owned = state.walls.filter((w) => w.ownerId === actor.id);
+      if (owned.length >= MAX_WALLS_PER_OWNER) {
+        const oldest = owned[0];
+        const idx = state.walls.indexOf(oldest);
+        if (idx >= 0) state.walls.splice(idx, 1);
+      }
+
+      const placeDist = Math.min(54, Math.max(40, dist * 0.45));
+      const wxCenter = clamp(actor.x + nx * placeDist, 36, WORLD_W - 36);
+      const wyCenter = clamp(actor.y + ny * placeDist, 36, WORLD_H - 36);
+      const horizontal = Math.abs(ny) > Math.abs(nx);
+      const w = horizontal ? 56 : 22;
+      const h = horizontal ? 22 : 56;
+
+      state.walls.push({
+        x: wxCenter - w / 2,
+        y: wyCenter - h / 2,
+        w,
+        h,
+        hp: 60,
+        maxHp: 60,
+        ownerId: actor.id,
+        isPlayer: actor.isPlayer
+      });
+      spawnParticles(wxCenter, wyCenter, '#c88a4b', 7, 90);
+      sfx.play('build');
+      actor.lastAction = 'BUILD';
+      pushConsoleLog(actor.id + ':BUILD', actor.name, `L${lineNum} → BUILD`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'DASH') {
+      if (actor.dashCd > 0 || actor.ammo < 20) return false;
+      actor.dashCd = 2.1;
+      actor.ammo = Math.max(0, actor.ammo - 20);
+      actor.dashTimer = 0.16;
+      const dashSpd = 660;
+      actor.dashVx = -nx * dashSpd;
+      actor.dashVy = -ny * dashSpd;
+      spawnParticles(actor.x, actor.y, actor.isPlayer ? '#00f0ff' : '#ff3355', 10, 150);
+      sfx.play('dash');
+      actor.lastAction = 'DASH';
+      pushConsoleLog(actor.id + ':DASH', actor.name, `L${lineNum} → DASH`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'APPROACH') {
+      actor.vx += nx * actor.speed;
+      actor.vy += ny * actor.speed;
+      actor.lastAction = 'APPROACH';
+      pushConsoleLog(actor.id + ':MOVE', actor.name, `L${lineNum} → APPROACH`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'RETREAT') {
+      actor.vx -= nx * actor.speed;
+      actor.vy -= ny * actor.speed;
+      actor.lastAction = 'RETREAT';
+      pushConsoleLog(actor.id + ':MOVE', actor.name, `L${lineNum} → RETREAT`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'STRAFE') {
+      const px = -ny * actor.strafeDir;
+      const py = nx * actor.strafeDir;
+      actor.vx += px * actor.speed * 0.92;
+      actor.vy += py * actor.speed * 0.92;
+      actor.lastAction = 'STRAFE';
+      pushConsoleLog(actor.id + ':MOVE', actor.name, `L${lineNum} → STRAFE`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    return false;
+  }
+
+  function runActorIR(actor, compiled) {
+    if (!actor.alive) return;
+    if (!compiled || !compiled.ok) {
+      actor.cpuLoad = 0;
+      return;
+    }
+
+    const nearestEnemy = findNearestEnemy(actor);
+    const nearestTerm = findNearestTerminalInfo(actor.x, actor.y);
+    const bulletDist = findNearestEnemyBulletDist(actor);
+
+    const vars = {
+      dist: nearestEnemy ? nearestEnemy.dist : 9999,
+      hp: actor.hp,
+      enemy_hp: nearestEnemy ? nearestEnemy.target.hp : 0,
+      ammo: actor.ammo,
+      term_dist: nearestTerm ? nearestTerm.dist : 9999,
+      bullet_dist: bulletDist
+    };
+
+    const instructions = compiled.instructions;
+    const limit = Math.min(instructions.length, MAX_CPU_LINES);
+    actor.cpuLoad = limit;
+
+    for (let i = 0; i < limit; i++) {
+      const inst = instructions[i];
+      if (inst.type === 'IF') {
+        const lhs = vars[inst.varName];
+        if (evaluateCondition(lhs, inst.op, inst.value)) {
+          performAction(actor, inst.cmd, nearestEnemy, nearestTerm, inst.line);
+        }
+      } else {
+        performAction(actor, inst.cmd, nearestEnemy, nearestTerm, inst.line);
+      }
+    }
+
+    // Cap combined autonomous movement velocity to actor.speed so stacking move commands isn't an exploit
+    const spd = Math.hypot(actor.vx, actor.vy);
+    if (spd > actor.speed) {
+      actor.vx = (actor.vx / spd) * actor.speed;
+      actor.vy = (actor.vy / spd) * actor.speed;
+    }
+  }
+
+  // =========================================================================
+  // Lobby UI Management
+  // =========================================================================
+  function syncLobbyUI() {
+    const cart = state.cartridges[state.lobbySlot];
+    if (!cart) return;
+
+    ui.lobbyModeTabs.querySelectorAll('.mode-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === cart.mode);
+    });
+    ui.lobbyRef.innerHTML = getRefHTML(cart.mode);
+
+    if (cart.mode === 'block') {
+      ui.lobbyTextarea.style.display = 'none';
+      ui.lobbyBlockEditor.classList.add('active');
+      renderBlockEditor(ui.lobbyBlockEditor, cart.blocks, () => {
+        cart.compiled = compileBlocks(cart.blocks);
+        updateLobbyValidation();
+        updateCartridgeHUD();
+      });
+    } else {
+      ui.lobbyTextarea.style.display = '';
+      ui.lobbyBlockEditor.classList.remove('active');
+      ui.lobbyTextarea.value = cart.code;
+    }
+    updateLobbyValidation();
+  }
+
+  function updateLobbyValidation() {
+    const cart = state.cartridges[state.lobbySlot];
+    if (!cart) return;
+    const compiled = cart.compiled;
+    if (compiled.ok) {
+      const count = compiled.instructions.length;
+      const capped = count > MAX_CPU_LINES ? ` (上限超過: ${MAX_CPU_LINES}行まで実行)` : '';
+      ui.lobbyValidation.textContent = `SYNTAX OK — ${Math.min(count, MAX_CPU_LINES)} / ${MAX_CPU_LINES} LINES${capped}`;
+      ui.lobbyValidation.style.color = count > MAX_CPU_LINES ? 'var(--amber)' : 'var(--green)';
+    } else {
+      ui.lobbyValidation.textContent = compiled.errorMessage;
+      ui.lobbyValidation.style.color = 'var(--red)';
+    }
+
+    ui.lobbyTabs.querySelectorAll('.lobby-tab').forEach((btn) => {
+      const idx = Number(btn.dataset.slot);
+      const c = state.cartridges[idx];
+      btn.classList.toggle('active', idx === state.lobbySlot);
+      btn.classList.toggle('has-error', !!(c && c.compiled && !c.compiled.ok));
+    });
+  }
+
+  function openLobby() {
+    resetMatch(true, true);
+    showToast('ロビーに戻りました。コードを編集して出撃できます。', 'info');
+  }
+
+  function startMatchFromLobby() {
+    state.activeSlot = state.lobbySlot;
+    resetMatch(true, false);
+    sfx.play('compile_done');
+    const activeCart = state.cartridges[state.activeSlot];
+    if (activeCart && activeCart.compiled && !activeCart.compiled.ok) {
+      showToast(`警告: Slot [${state.activeSlot + 1}] に構文エラーがあります`, 'error');
+    } else {
+      showToast(`Slot [${state.activeSlot + 1}] ${activeCart.name} で自律バトロワ出撃！`, 'success');
+    }
+  }
+
+  // =========================================================================
+  // Terminal Editor & 3-Second Live Build System
+  // =========================================================================
+  function loadTermDraftFromSlot(slotIdx) {
+    const cart = state.cartridges[slotIdx];
+    state.editingSlot = slotIdx;
+    state.termDraft = {
+      mode: cart.mode,
+      code: cart.code,
+      blocks: cloneBlocks(cart.blocks),
+      compiled: cart.compiled
+    };
+    syncTerminalEditorUI();
+  }
+
+  function syncTerminalEditorUI() {
+    const d = state.termDraft;
+    ui.terminalTabs.querySelectorAll('.term-tab').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.slot) === state.editingSlot);
+    });
+    ui.termModeTabs.querySelectorAll('.mode-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === d.mode);
+    });
+    ui.termRef.innerHTML = getRefHTML(d.mode);
+
+    if (d.mode === 'block') {
+      ui.terminalTextarea.style.display = 'none';
+      ui.termBlockEditor.classList.add('active');
+      renderBlockEditor(ui.termBlockEditor, d.blocks, () => {
+        d.compiled = compileBlocks(d.blocks);
+        updateTerminalValidation();
+      });
+    } else {
+      ui.terminalTextarea.style.display = '';
+      ui.termBlockEditor.classList.remove('active');
+      ui.terminalTextarea.value = d.code;
+    }
+    updateTerminalValidation();
+  }
+
+  function updateTerminalValidation() {
+    const d = state.termDraft;
+    d.compiled = compileProgram(d.mode, d.code, d.blocks);
+    if (d.compiled.ok) {
+      const n = Math.min(d.compiled.instructions.length, MAX_CPU_LINES);
+      ui.termValidation.textContent = `SYNTAX OK (${n}/${MAX_CPU_LINES})`;
+      ui.termValidation.style.color = 'var(--green)';
+    } else {
+      ui.termValidation.textContent = d.compiled.errorMessage;
+      ui.termValidation.style.color = 'var(--red)';
+    }
+  }
+
+  function openTerminalEditor(terminal) {
+    state.terminalOpen = true;
+    state.activeTerminalId = terminal.id;
+    loadTermDraftFromSlot(state.activeSlot);
+    ui.terminalOverlay.classList.add('open');
+    if (state.termDraft.mode !== 'block') {
+      setTimeout(() => ui.terminalTextarea.focus(), 10);
+    }
+    showToast(`端末 ${terminal.label} に接続 — プレイヤーAIは自律戦闘を継続中！`, 'warn');
+  }
+
+  function closeTerminalEditor() {
+    state.terminalOpen = false;
+    ui.terminalOverlay.classList.remove('open');
+    ui.terminalTextarea.blur();
+  }
+
+  function startTerminalBuild() {
+    const slot = state.editingSlot;
+    const d = state.termDraft;
+    const termId = state.activeTerminalId || state.terminals[0].id;
+
+    state.buildJob = {
+      terminalId: termId,
+      slot,
+      mode: d.mode,
+      code: d.code,
+      blocks: cloneBlocks(d.blocks),
+      elapsed: 0,
+      duration: BUILD_DURATION,
+      rippleAccum: 0
+    };
+
+    closeTerminalEditor();
+    sfx.play('compile_start');
+    showToast(`カートリッジ [${slot + 1}] (${d.mode.toUpperCase()}) ビルド開始 (3.0秒)`, 'info');
+    pushConsoleLog(null, 'TERM', `Slot [${slot + 1}] ビルド開始 (${termId})`, 'log-sys');
+  }
+
+  function updateBuildJob(dt) {
+    const job = state.buildJob;
+    if (!job) {
+      ui.buildBanner.classList.remove('visible');
+      return;
+    }
+
+    job.elapsed += dt;
+    job.rippleAccum += dt;
+
+    const term = state.terminals.find((t) => t.id === job.terminalId) || state.terminals[0];
+    if (job.rippleAccum >= 0.45) {
+      job.rippleAccum = 0;
+      state.ripples.push({
+        x: term.x,
+        y: term.y,
+        r: 18,
+        maxR: 195,
+        alpha: 0.9
+      });
+    }
+
+    const ratio = clamp(job.elapsed / job.duration, 0, 1);
+    const remain = Math.max(0, job.duration - job.elapsed);
+    ui.buildBanner.classList.add('visible');
+    ui.buildStatusText.textContent = `BUILDING SLOT [${job.slot + 1}]...`;
+    ui.buildBarFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+    ui.buildTimerText.textContent = `${remain.toFixed(1)}s`;
+
+    if (job.elapsed >= job.duration) {
+      const compiled = compileProgram(job.mode, job.code, job.blocks);
+      const cart = state.cartridges[job.slot];
+      cart.mode = job.mode;
+      cart.code = job.code;
+      cart.blocks = cloneBlocks(job.blocks);
+      cart.compiled = compiled;
+      state.buildJob = null;
+      ui.buildBanner.classList.remove('visible');
+
+      if (compiled.ok) {
+        sfx.play('compile_done');
+        showToast(`カートリッジ [${job.slot + 1}] の適用が完了しました！`, 'success');
+        pushConsoleLog(null, 'TERM', `Slot [${job.slot + 1}] ビルド完了・適用`, 'log-sys');
+      } else {
+        sfx.play('error');
+        showToast(`Slot [${job.slot + 1}]: ${compiled.errorMessage}`, 'error');
+        pushConsoleLog(null, 'ERR', `Slot [${job.slot + 1}] ${compiled.errorMessage}`, 'log-err');
+      }
+      updateCartridgeHUD();
+    }
+  }
+
+  // =========================================================================
+  // Debug Panel (Bot AI Editor) Management
+  // =========================================================================
+  function loadBotDraftFromSelected() {
+    if (state.selectedBotIdx >= state.bots.length) state.selectedBotIdx = 0;
+    const bot = state.bots[state.selectedBotIdx];
+    if (!bot) return;
+    state.botDraft = {
+      mode: bot.mode,
+      code: bot.code,
+      blocks: cloneBlocks(bot.blocks),
+      compiled: bot.compiled
+    };
+  }
+
+  function syncBotEditorUI() {
+    if (state.selectedBotIdx >= state.bots.length) state.selectedBotIdx = 0;
+    const bot = state.bots[state.selectedBotIdx];
+    if (!bot) return;
+
+    ui.botSelector.querySelectorAll('.bot-tab').forEach((t) => {
+      const idx = Number(t.dataset.bot);
+      t.style.display = idx < state.bots.length ? '' : 'none';
+      t.classList.toggle('active', idx === state.selectedBotIdx);
+    });
+
+    ui.botMetaRole.textContent = bot.role;
+    if (bot.compiled && !bot.compiled.ok) {
+      ui.botMetaStatus.textContent = bot.compiled.errorMessage;
+      ui.botMetaStatus.style.color = 'var(--red)';
+    } else {
+      ui.botMetaStatus.textContent = bot.alive ? `稼働中 (CPU ${bot.cpuLoad}/${MAX_CPU_LINES})` : '撃破済み';
+      ui.botMetaStatus.style.color = bot.alive ? 'var(--green)' : 'var(--text-dim)';
+    }
+
+    const d = state.botDraft;
+    ui.botModeTabs.querySelectorAll('.mode-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === d.mode);
+    });
+
+    if (d.mode === 'block') {
+      ui.botCodeEditor.style.display = 'none';
+      ui.botBlockEditor.classList.add('active');
+      renderBlockEditor(ui.botBlockEditor, d.blocks, () => {
+        d.compiled = compileBlocks(d.blocks);
+      });
+    } else {
+      ui.botCodeEditor.style.display = '';
+      ui.botBlockEditor.classList.remove('active');
+      ui.botCodeEditor.value = d.code;
+    }
+  }
+
+  // =========================================================================
+  // HUD Sync
+  // =========================================================================
+  function selectCartridge(slotIndex) {
+    if (slotIndex < 0 || slotIndex >= state.cartridges.length) return;
+    if (state.activeSlot !== slotIndex) {
+      state.activeSlot = slotIndex;
+      sfx.play('switch');
+      pushConsoleLog(null, 'PLAYER', `カートリッジ [${slotIndex + 1}] ${state.cartridges[slotIndex].name} へ切替`, 'log-player');
+    }
+    updateCartridgeHUD();
+  }
+
+  function updateCartridgeHUD() {
+    ui.cartridgeBar.querySelectorAll('.cart-slot').forEach((btn) => {
+      const idx = Number(btn.dataset.slot);
+      const cart = state.cartridges[idx];
+      btn.classList.toggle('active', idx === state.activeSlot);
+      btn.classList.toggle('has-error', !!(cart && cart.compiled && !cart.compiled.ok));
+      const pill = btn.querySelector('.cart-mode-pill');
+      if (pill && cart) {
+        pill.textContent = cart.mode === 'script' ? 'JS' : (cart.mode === 'block' ? 'BLK' : 'DSL');
+      }
+    });
+
+    const activeCart = state.cartridges[state.activeSlot];
+    if (activeCart && activeCart.compiled && !activeCart.compiled.ok) {
+      ui.syntaxBanner.textContent = activeCart.compiled.errorMessage;
+      ui.syntaxBanner.classList.add('visible');
+    } else {
+      ui.syntaxBanner.classList.remove('visible');
+    }
+  }
+
+  function updateHUDValues() {
+    const p = state.player;
+    if (!p) return;
+    const hpPct = clamp((p.hp / p.maxHp) * 100, 0, 100);
+    const ammoPct = clamp((p.ammo / p.maxAmmo) * 100, 0, 100);
+    const cpuPct = clamp((p.cpuLoad / MAX_CPU_LINES) * 100, 0, 100);
+
+    ui.hudHpText.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
+    ui.hudAmmoText.textContent = `${Math.floor(p.ammo)}`;
+    ui.hudCpuText.textContent = `${p.cpuLoad} / ${MAX_CPU_LINES}`;
+
+    ui.hpFill.style.width = `${hpPct}%`;
+    ui.ammoFill.style.width = `${ammoPct}%`;
+    ui.cpuFill.style.width = `${cpuPct}%`;
+
+    const aliveTotal = getAllLivingActors().length;
+    ui.aliveBotsCount.textContent = String(aliveTotal);
+
+    const nearTerm = p.alive && state.phase === 'battle'
+      ? findNearestInteractableTerminal(p.x, p.y)
+      : null;
+    ui.touchEditBtn.classList.toggle('visible', !!nearTerm && !state.terminalOpen && !state.matchOver);
+  }
+
+  // =========================================================================
+  // Core Simulation Step (60fps)
+  // =========================================================================
+  function updateActorPhysics(actor, dt) {
+    if (!actor.alive) return;
+
+    actor.shootCd = Math.max(0, actor.shootCd - dt);
+    actor.buildCd = Math.max(0, actor.buildCd - dt);
+    actor.dashCd = Math.max(0, actor.dashCd - dt);
+    actor.hitFlash = Math.max(0, actor.hitFlash - dt);
+    actor.ammo = Math.min(actor.maxAmmo, actor.ammo + 26 * dt);
+
+    actor.strafeTimer -= dt;
+    if (actor.strafeTimer <= 0) {
+      actor.strafeDir *= -1;
+      actor.strafeTimer = 1.6 + Math.random() * 1.8;
+    }
+
+    let moveX = actor.vx;
+    let moveY = actor.vy;
+
+    if (actor.dashTimer > 0) {
+      actor.dashTimer -= dt;
+      moveX = actor.dashVx;
+      moveY = actor.dashVy;
+    }
+
+    actor.x += moveX * dt;
+    actor.y += moveY * dt;
+
+    actor.x = clamp(actor.x, actor.radius + 6, WORLD_W - actor.radius - 6);
+    actor.y = clamp(actor.y, actor.radius + 6, WORLD_H - actor.radius - 6);
+
+    for (let i = 0; i < state.walls.length; i++) {
+      resolveCircleRect(actor, state.walls[i]);
+    }
+  }
+
+  function updateGame(dt) {
+    if (state.phase === 'lobby') {
+      state.time += dt;
+      return;
+    }
+    if (state.paused) return;
+
+    state.time += dt;
+    updateBuildJob(dt);
+
+    // 100% Autonomous Player (continues fighting even while terminal overlay is open)
+    const p = state.player;
+    if (p && p.alive) {
+      p.vx = 0;
+      p.vy = 0;
+      const activeCart = state.cartridges[state.activeSlot];
+      runActorIR(p, activeCart ? activeCart.compiled : null);
+      updateActorPhysics(p, dt);
+    }
+
+    // Autonomous Bots
+    for (let i = 0; i < state.bots.length; i++) {
+      const bot = state.bots[i];
+      if (!bot.alive) continue;
+      bot.vx = 0;
+      bot.vy = 0;
+      runActorIR(bot, bot.compiled);
+      updateActorPhysics(bot, dt);
+    }
+
+    // Soft separation among all living actors
+    const allActors = getAllLivingActors();
+    for (let i = 0; i < allActors.length; i++) {
+      for (let j = i + 1; j < allActors.length; j++) {
+        const a = allActors[i];
+        const b = allActors[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.001;
+        const minDist = a.radius + b.radius + 2;
+        if (d < minDist) {
+          const push = (minDist - d) * 0.5;
+          a.x -= (dx / d) * push;
+          a.y -= (dy / d) * push;
+          b.x += (dx / d) * push;
+          b.y += (dy / d) * push;
+        }
+      }
+    }
+
+    // Bullets vs Walls & All Living Actors (excluding shooter)
+    for (let i = state.bullets.length - 1; i >= 0; i--) {
+      const b = state.bullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+
+      if (b.life <= 0 || b.x < 0 || b.x > WORLD_W || b.y < 0 || b.y > WORLD_H) {
+        state.bullets.splice(i, 1);
+        continue;
+      }
+
+      // Bullet vs Walls
+      let hitWall = false;
+      for (let wIdx = state.walls.length - 1; wIdx >= 0; wIdx--) {
+        const w = state.walls[wIdx];
+        if (circleRectCollide(b.x, b.y, b.radius, w.x, w.y, w.w, w.h)) {
+          w.hp -= b.damage;
+          spawnParticles(b.x, b.y, '#c88a4b', 5, 110);
+          sfx.play('hit');
+          if (w.hp <= 0) {
+            spawnParticles(w.x + w.w / 2, w.y + w.h / 2, '#9e622d', 12, 160);
+            state.walls.splice(wIdx, 1);
+          }
+          hitWall = true;
+          break;
+        }
+      }
+      if (hitWall) {
+        state.bullets.splice(i, 1);
+        continue;
+      }
+
+      // True Battle Royale hit check: any living actor whose id !== bullet.ownerId
+      let hitActor = false;
+      for (let tIdx = 0; tIdx < allActors.length; tIdx++) {
+        const t = allActors[tIdx];
+        if (!t.alive || t.id === b.ownerId) continue;
+        const hitR = t.radius + b.radius;
+        if (distSq(b.x, b.y, t.x, t.y) <= hitR * hitR) {
+          t.hp = Math.max(0, t.hp - b.damage);
+          t.hitFlash = 0.14;
+          spawnParticles(b.x, b.y, b.isPlayer ? '#00f0ff' : '#ff3355', 7, 140);
+          sfx.play('hit');
+          if (t.hp <= 0) {
+            t.alive = false;
+            spawnParticles(t.x, t.y, t.isPlayer ? '#00f0ff' : '#ff3355', 22, 220);
+            const msg = `${b.ownerName} が ${t.name} を撃破！`;
+            pushConsoleLog(null, 'KILL', msg, t.isPlayer ? 'log-err' : 'log-sys');
+            showToast(msg, t.isPlayer ? 'error' : 'success');
+          }
+          hitActor = true;
+          break;
+        }
+      }
+      if (hitActor) {
+        state.bullets.splice(i, 1);
+      }
+    }
+
+    // Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.94;
+      pt.vy *= 0.94;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // Terminal build ripples
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const rp = state.ripples[i];
+      rp.r += 170 * dt;
+      rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
+      if (rp.r >= rp.maxR) state.ripples.splice(i, 1);
+    }
+
+    // Match Result Check
+    if (!state.matchOver) {
+      const aliveBots = state.bots.filter((b) => b.alive).length;
+      if (!p.alive) {
+        state.matchOver = true;
+        state.phase = 'result';
+        closeTerminalEditor();
+        ui.resultTitle.textContent = 'SYSTEM TERMINATED';
+        ui.resultTitle.style.color = 'var(--red)';
+        ui.resultSub.textContent = 'プレイヤーAIが撃破されました。ロビーでコードを見直して再出撃してください。';
+        ui.resultOverlay.classList.add('visible');
+      } else if (aliveBots === 0) {
+        state.matchOver = true;
+        state.phase = 'result';
+        closeTerminalEditor();
+        ui.resultTitle.textContent = 'VICTORY // LAST STANDING';
+        ui.resultTitle.style.color = 'var(--green)';
+        ui.resultSub.textContent = 'バトルロイヤルを制覇しました！デバッグパネルでBot AIを強化して再戦できます。';
+        ui.resultOverlay.classList.add('visible');
+      }
+    }
+
+    updateHUDValues();
+  }
+
+  // =========================================================================
+  // Rendering (Canvas 2D API)
+  // =========================================================================
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const pad = 16;
+    const availW = Math.max(100, rect.width - pad * 2);
+    const availH = Math.max(100, rect.height - pad * 2);
+    state.scale = Math.min(availW / WORLD_W, availH / WORLD_H);
+    state.offsetX = (rect.width - WORLD_W * state.scale) * 0.5;
+    state.offsetY = (rect.height - WORLD_H * state.scale) * 0.5;
+  }
+
+  function drawActor(actor) {
+    if (!actor.alive) return;
+    ctx.save();
+
+    const baseColor = actor.isPlayer ? '#1e90ff' : '#ff3355';
+    const glowColor = actor.isPlayer ? 'rgba(0, 240, 255, 0.5)' : 'rgba(255, 51, 85, 0.5)';
+
+    // Aim direction indicator
+    const ax = actor.x + Math.cos(actor.aimAngle) * (actor.radius + 8);
+    const ay = actor.y + Math.sin(actor.aimAngle) * (actor.radius + 8);
+    ctx.strokeStyle = actor.isPlayer ? '#00f0ff' : '#ff7790';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(actor.x, actor.y);
+    ctx.lineTo(ax, ay);
+    ctx.stroke();
+
+    // Body circle
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = actor.hitFlash > 0 ? '#ffffff' : baseColor;
+    ctx.beginPath();
+    ctx.arc(actor.x, actor.y, actor.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = actor.isPlayer ? '#8ce8ff' : '#ff99aa';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const hasErr = actor.isPlayer
+      ? (state.cartridges[state.activeSlot] && !state.cartridges[state.activeSlot].compiled.ok)
+      : (actor.compiled && !actor.compiled.ok);
+
+    if (hasErr) {
+      ctx.strokeStyle = '#ff3355';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(actor.x, actor.y, actor.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Overhead Name + HP Bar
+    const barW = 44;
+    const barH = 5;
+    const bx = actor.x - barW / 2;
+    const by = actor.y - actor.radius - 14;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+    ctx.fillStyle = actor.isPlayer ? '#00f0ff' : '#ff3355';
+    ctx.fillRect(bx, by, barW * clamp(actor.hp / actor.maxHp, 0, 1), barH);
+
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = actor.isPlayer ? '#a8f6ff' : '#ffb8c4';
+    ctx.fillText(actor.name, actor.x, by - 5);
+
+    ctx.restore();
+  }
+
+  function render() {
+    const rect = stageWrap.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    ctx.save();
+    ctx.translate(state.offsetX, state.offsetY);
+    ctx.scale(state.scale, state.scale);
+
+    // Arena Background
+    ctx.fillStyle = '#090e17';
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+    ctx.lineWidth = 1;
+    const gridStep = 60;
+    ctx.beginPath();
+    for (let x = 0; x <= WORLD_W; x += gridStep) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, WORLD_H);
+    }
+    for (let y = 0; y <= WORLD_H; y += gridStep) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(WORLD_W, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+
+    // Ripples
+    for (let i = 0; i < state.ripples.length; i++) {
+      const rp = state.ripples[i];
+      ctx.save();
+      ctx.strokeStyle = `rgba(0, 255, 136, ${rp.alpha.toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Terminals
+    const p = state.player;
+    for (let i = 0; i < state.terminals.length; i++) {
+      const t = state.terminals[i];
+      const half = t.size / 2;
+      const pulse = 0.65 + 0.35 * Math.sin(state.time * 4 + i);
+      const isBuildingHere = state.buildJob && state.buildJob.terminalId === t.id;
+      const isNear = p && p.alive && Math.hypot(p.x - t.x, p.y - t.y) <= TERMINAL_INTERACT_DIST;
+
+      ctx.save();
+      ctx.strokeStyle = isNear ? 'rgba(0, 255, 136, 0.6)' : 'rgba(0, 255, 136, 0.14)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, TERMINAL_INTERACT_DIST, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.shadowColor = '#00ff88';
+      ctx.shadowBlur = isBuildingHere ? 26 : 14 * pulse;
+      ctx.fillStyle = isBuildingHere ? 'rgba(0, 255, 136, 0.45)' : 'rgba(0, 255, 136, 0.22)';
+      ctx.fillRect(t.x - half, t.y - half, t.size, t.size);
+      ctx.strokeStyle = '#00ff88';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(t.x - half, t.y - half, t.size, t.size);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ccffe8';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('>_', t.x, t.y);
+
+      ctx.font = 'bold 10px monospace';
+      ctx.fillStyle = '#00ff88';
+      ctx.fillText(t.label, t.x, t.y + half + 12);
+
+      if (isNear && state.phase === 'battle' && !state.terminalOpen && !state.matchOver) {
+        ctx.fillStyle = 'rgba(0, 20, 14, 0.9)';
+        ctx.fillRect(t.x - 58, t.y - half - 28, 116, 20);
+        ctx.strokeStyle = '#00ff88';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(t.x - 58, t.y - half - 28, 116, 20);
+        ctx.fillStyle = '#00ff88';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('[E] CODE EDIT', t.x, t.y - half - 18);
+      }
+
+      if (isBuildingHere) {
+        const ratio = clamp(state.buildJob.elapsed / state.buildJob.duration, 0, 1);
+        const bw = 72;
+        const bh = 7;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+        ctx.fillRect(t.x - bw / 2, t.y - half - 16, bw, bh);
+        ctx.fillStyle = '#00ff88';
+        ctx.fillRect(t.x - bw / 2, t.y - half - 16, bw * ratio, bh);
+      }
+      ctx.restore();
+    }
+
+    // Walls
+    for (let i = 0; i < state.walls.length; i++) {
+      const w = state.walls[i];
+      const hpRatio = clamp(w.hp / w.maxHp, 0, 1);
+      ctx.save();
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = hpRatio > 0.4 ? '#d29558' : '#ff6644';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillRect(w.x + 2, w.y + w.h / 2 - 2, w.w - 4, 4);
+      ctx.fillStyle = '#f0b86e';
+      ctx.fillRect(w.x + 2, w.y + w.h / 2 - 2, (w.w - 4) * hpRatio, 4);
+      ctx.restore();
+    }
+
+    // Bullets
+    for (let i = 0; i < state.bullets.length; i++) {
+      const b = state.bullets[i];
+      ctx.save();
+      ctx.shadowColor = b.isPlayer ? '#00f0ff' : '#ff3355';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = b.isPlayer ? '#8cf8ff' : '#ff6b84';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Actors
+    for (let i = 0; i < state.bots.length; i++) {
+      drawActor(state.bots[i]);
+    }
+    if (p) drawActor(p);
+
+    // Particles
+    for (let i = 0; i < state.particles.length; i++) {
+      const pt = state.particles[i];
+      const alpha = clamp(pt.life / pt.maxLife, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      ctx.restore();
+    }
+
+    if (state.paused) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 10, 18, 0.55)';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      ctx.fillStyle = '#ffb800';
+      ctx.font = 'bold 34px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DEBUG PAUSED', WORLD_W / 2, WORLD_H / 2);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function gameLoop(timestamp) {
+    if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+    const rawDt = (timestamp - state.lastFrameTime) / 1000;
+    state.lastFrameTime = timestamp;
+    const dt = Math.min(rawDt, 0.05);
+
+    updateGame(dt);
+    render();
+
+    state.rafId = window.requestAnimationFrame(gameLoop);
+  }
+
+  // =========================================================================
+  // Event Listeners (No manual WASD / D-Pad — 100% Autonomous Movement)
+  // =========================================================================
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT';
+  }
+
+  document.addEventListener('selectstart', (e) => {
+    if (!isTypingTarget(e.target)) {
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    sfx.init();
+    const key = e.key.toLowerCase();
+
+    if (e.key === 'Escape' && state.terminalOpen) {
+      e.preventDefault();
+      closeTerminalEditor();
+      showToast('端末編集をキャンセルしました', 'info');
+      return;
+    }
+
+    if (state.phase !== 'battle' || isTypingTarget(document.activeElement)) {
+      return;
+    }
+
+    if (key === '1') {
+      selectCartridge(0);
+    } else if (key === '2') {
+      selectCartridge(1);
+    } else if (key === '3') {
+      selectCartridge(2);
+    } else if (key === 'e' && !state.terminalOpen && !state.matchOver) {
+      const near = state.player && state.player.alive
+        ? findNearestInteractableTerminal(state.player.x, state.player.y)
+        : null;
+      if (near) {
+        e.preventDefault();
+        openTerminalEditor(near);
+      } else {
+        showToast('端末の近くにいるときだけ E で編集できます（[3] 端末籠城が便利！）', 'warn');
+      }
+    }
+  });
+
+  // Cartridge HUD Click
+  ui.cartridgeBar.addEventListener('click', (e) => {
+    sfx.init();
+    const btn = e.target.closest('.cart-slot');
+    if (!btn) return;
+    selectCartridge(Number(btn.dataset.slot));
+  });
+
+  // Contextual Terminal Access Button
+  ui.touchEditBtn.addEventListener('click', () => {
+    sfx.init();
+    const near = state.player && state.player.alive
+      ? findNearestInteractableTerminal(state.player.x, state.player.y)
+      : null;
+    if (near) openTerminalEditor(near);
+  });
+
+  // Lobby Events
+  ui.btnLobby.addEventListener('click', () => {
+    sfx.init();
+    if (state.phase === 'lobby') {
+      showToast('すでにロビー画面です', 'info');
+      return;
+    }
+    openLobby();
+  });
+
+  ui.btnResultLobby.addEventListener('click', () => {
+    sfx.init();
+    openLobby();
+  });
+
+  ui.lobbyTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.lobby-tab');
+    if (!btn) return;
+    sfx.init();
+    state.lobbySlot = Number(btn.dataset.slot);
+    syncLobbyUI();
+    updateCartridgeHUD();
+  });
+
+  ui.lobbyModeTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-tab');
+    if (!btn) return;
+    sfx.init();
+    const cart = state.cartridges[state.lobbySlot];
+    if (convertEditorMode(cart, btn.dataset.mode)) {
+      syncLobbyUI();
+      updateCartridgeHUD();
+    }
+  });
+
+  ui.lobbyTextarea.addEventListener('input', () => {
+    const cart = state.cartridges[state.lobbySlot];
+    if (!cart) return;
+    cart.code = ui.lobbyTextarea.value;
+    cart.compiled = compileProgram(cart.mode, cart.code, cart.blocks);
+    updateLobbyValidation();
+    updateCartridgeHUD();
+  });
+
+  ui.btnLobbyResetSlot.addEventListener('click', () => {
+    sfx.init();
+    const preset = PRESET_CARTRIDGES[state.lobbySlot];
+    if (!preset) return;
+    const prog = createProgramState(preset.mode, preset.code);
+    const cart = state.cartridges[state.lobbySlot];
+    cart.mode = prog.mode;
+    cart.code = prog.code;
+    cart.blocks = prog.blocks;
+    cart.compiled = prog.compiled;
+    syncLobbyUI();
+    updateCartridgeHUD();
+    showToast(`Slot [${state.lobbySlot + 1}] を初期プリセットに戻しました`, 'info');
+  });
+
+  ui.lobbyBotCount.addEventListener('click', (e) => {
+    const btn = e.target.closest('.bot-count-btn');
+    if (!btn) return;
+    sfx.init();
+    const count = Number(btn.dataset.count);
+    if (count >= 1 && count <= INITIAL_BOT_SPECS.length) {
+      state.botCount = count;
+      ui.lobbyBotCount.querySelectorAll('.bot-count-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.count) === count);
+      });
+      resetMatch(true, true);
+    }
+  });
+
+  ui.btnLobbyStart.addEventListener('click', () => {
+    sfx.init();
+    startMatchFromLobby();
+  });
+
+  // Terminal Editor Events
+  ui.terminalTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.term-tab');
+    if (!btn) return;
+    sfx.init();
+    loadTermDraftFromSlot(Number(btn.dataset.slot));
+  });
+
+  ui.termModeTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-tab');
+    if (!btn) return;
+    sfx.init();
+    if (convertEditorMode(state.termDraft, btn.dataset.mode)) {
+      syncTerminalEditorUI();
+    }
+  });
+
+  ui.terminalTextarea.addEventListener('input', () => {
+    state.termDraft.code = ui.terminalTextarea.value;
+    updateTerminalValidation();
+  });
+
+  ui.btnTermCancel.addEventListener('click', () => {
+    closeTerminalEditor();
+    showToast('端末編集をキャンセルしました', 'info');
+  });
+
+  ui.btnTermCompile.addEventListener('click', () => {
+    sfx.init();
+    startTerminalBuild();
+  });
+
+  // Sound Toggle
+  ui.btnSound.addEventListener('click', () => {
+    sfx.init();
+    sfx.enabled = !sfx.enabled;
+    ui.btnSound.textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+  });
+
+  // Debug Panel Controls
+  ui.btnDebugToggle.addEventListener('click', () => {
+    sfx.init();
+    ui.debugPanel.classList.toggle('open');
+    if (ui.debugPanel.classList.contains('open')) {
+      loadBotDraftFromSelected();
+      syncBotEditorUI();
+    }
+  });
+
+  ui.btnDebugClose.addEventListener('click', () => {
+    ui.debugPanel.classList.remove('open');
+  });
+
+  ui.btnPause.addEventListener('click', () => {
+    sfx.init();
+    state.paused = !state.paused;
+    ui.btnPause.textContent = state.paused ? '再開' : '一時停止';
+    showToast(state.paused ? 'デバッグ一時停止中' : 'シミュレーション再開', 'warn');
+  });
+
+  ui.btnHeal.addEventListener('click', () => {
+    sfx.init();
+    getAllLivingActors().forEach((a) => {
+      a.hp = a.maxHp;
+      a.ammo = a.maxAmmo;
+    });
+    showToast('生存中の全キャラクターのHP/ENを全回復しました', 'success');
+    pushConsoleLog(null, 'DEBUG', '全員HP全回復', 'log-sys');
+  });
+
+  ui.btnRespawn.addEventListener('click', () => {
+    sfx.init();
+    resetMatch(true, false);
+    showToast('全員リスポーンしました（編集済みコードは保持）', 'info');
+  });
+
+  ui.btnPlayAgain.addEventListener('click', () => {
+    sfx.init();
+    resetMatch(true, false);
+  });
+
+  ui.botSelector.addEventListener('click', (e) => {
+    const tab = e.target.closest('.bot-tab');
+    if (!tab) return;
+    sfx.init();
+    state.selectedBotIdx = Number(tab.dataset.bot);
+    loadBotDraftFromSelected();
+    syncBotEditorUI();
+  });
+
+  ui.botModeTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-tab');
+    if (!btn) return;
+    sfx.init();
+    if (convertEditorMode(state.botDraft, btn.dataset.mode)) {
+      syncBotEditorUI();
+    }
+  });
+
+  ui.botCodeEditor.addEventListener('input', () => {
+    state.botDraft.code = ui.botCodeEditor.value;
+  });
+
+  ui.btnBotApply.addEventListener('click', () => {
+    sfx.init();
+    const bot = state.bots[state.selectedBotIdx];
+    if (!bot) return;
+    const d = state.botDraft;
+    const compiled = compileProgram(d.mode, d.code, d.blocks);
+    bot.mode = d.mode;
+    bot.code = d.code;
+    bot.blocks = cloneBlocks(d.blocks);
+    bot.compiled = compiled;
+    state.savedBotPrograms[state.selectedBotIdx] = {
+      mode: bot.mode,
+      code: bot.code,
+      blocks: cloneBlocks(bot.blocks),
+      compiled: bot.compiled
+    };
+    syncBotEditorUI();
+
+    if (compiled.ok) {
+      sfx.play('compile_done');
+      showToast(`${bot.name} のAI (${bot.mode.toUpperCase()}) を即時適用しました`, 'success');
+      pushConsoleLog(null, 'DEBUG', `${bot.name} AI更新完了 (${bot.mode.toUpperCase()})`, 'log-bot');
+    } else {
+      sfx.play('error');
+      showToast(`${bot.name}: ${compiled.errorMessage}`, 'error');
+      pushConsoleLog(null, 'ERR', `${bot.name} ${compiled.errorMessage}`, 'log-err');
+    }
+  });
+
+  ui.btnClearLog.addEventListener('click', () => {
+    ui.miniConsole.innerHTML = '';
+  });
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    render();
+  });
+
+  // =========================================================================
+  // Boot
+  // =========================================================================
+  window.onload = () => {
+    initCartridges();
+    initSavedBotPrograms();
+    resetMatch(false, true);
+    resizeCanvas();
+    render();
+    if (state.rafId) window.cancelAnimationFrame(state.rafId);
+    state.lastFrameTime = 0;
+    state.rafId = window.requestAnimationFrame(gameLoop);
+  };
+})();
+</script>
+</body>
+</html>
