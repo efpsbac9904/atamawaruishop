@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CODE://ROYALE — 自律AIプログラミング × バトルロイヤル</title>
+<title>CODE://ROYALE — 本格自律AIバトルロイヤル</title>
 <style>
   :root {
     --bg-deep: #06090f;
     --bg-panel: #0c121d;
-    --bg-panel-trans: rgba(10, 16, 26, 0.88);
     --border-dim: rgba(0, 240, 255, 0.22);
     --border-bright: rgba(0, 240, 255, 0.65);
     --cyan: #00f0ff;
@@ -19,7 +18,6 @@
     --text-main: #e2f1ff;
     --text-dim: #7b93ad;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
   * {
@@ -49,10 +47,15 @@
     font-family: var(--mono);
   }
 
+  button, select {
+    touch-action: manipulation;
+  }
+
   #app {
     position: relative;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -65,9 +68,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 8px 14px;
-    background: rgba(6, 10, 18, 0.92);
+    gap: 10px;
+    padding: 7px 14px;
+    background: rgba(6, 10, 18, 0.94);
     border-bottom: 1px solid var(--border-dim);
     flex-shrink: 0;
     flex-wrap: wrap;
@@ -77,7 +80,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-weight: 700;
+    font-weight: 800;
     font-size: 14px;
     letter-spacing: 0.08em;
     color: var(--cyan);
@@ -95,8 +98,8 @@
   .controls-hint {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 12px;
+    gap: 9px;
+    font-size: 11px;
     color: var(--text-dim);
     flex-wrap: wrap;
   }
@@ -110,24 +113,14 @@
     color: var(--cyan);
     font-size: 11px;
     font-weight: 700;
-    margin-right: 4px;
-  }
-
-  .auto-badge {
-    display: inline-block;
-    padding: 1px 7px;
-    border: 1px solid rgba(0, 255, 136, 0.35);
-    border-radius: 4px;
-    background: rgba(0, 255, 136, 0.09);
-    color: var(--green);
-    font-size: 11px;
-    font-weight: 700;
+    margin-right: 3px;
   }
 
   .top-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+    flex-wrap: wrap;
   }
 
   .stat-pill {
@@ -143,6 +136,10 @@
     color: var(--green);
   }
 
+  .stat-pill.storm-pill strong {
+    color: var(--purple);
+  }
+
   .btn {
     font-family: var(--mono);
     font-size: 12px;
@@ -153,7 +150,7 @@
     background: rgba(0, 240, 255, 0.08);
     color: var(--cyan);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
     white-space: nowrap;
   }
 
@@ -163,17 +160,11 @@
     box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
   }
 
-  .btn:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
   .btn-green {
-    border-color: rgba(0, 255, 136, 0.4);
+    border-color: rgba(0, 255, 136, 0.42);
     background: rgba(0, 255, 136, 0.12);
     color: var(--green);
   }
@@ -210,7 +201,7 @@
     width: 100%;
     min-height: 0;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 50%, #0d1624 0%, #05080e 100%);
+    background: #05080e;
   }
 
   #game-canvas {
@@ -219,7 +210,60 @@
     height: 100%;
   }
 
-  /* Syntax Error Banner (Edge Alert) */
+  /* Minimap */
+  #minimap-wrap {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    z-index: 22;
+    padding: 4px;
+    border-radius: 6px;
+    background: rgba(6, 11, 20, 0.8);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+
+  #minimap-canvas {
+    display: block;
+    width: 192px;
+    height: 144px;
+    border-radius: 3px;
+  }
+
+  .minimap-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    padding: 0 2px;
+  }
+
+  /* Spectate Banner */
+  #spectate-banner {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 20px);
+    z-index: 24;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(15, 10, 28, 0.9);
+    border: 1px solid var(--purple);
+    color: #e4c4ff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  #spectate-banner.visible { display: flex; }
+
+  /* Syntax Error Banner */
   #syntax-error-banner {
     position: absolute;
     top: 14px;
@@ -233,22 +277,17 @@
     color: var(--red);
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.05em;
     box-shadow: 0 0 16px rgba(255, 51, 85, 0.4);
     pointer-events: none;
   }
-
-  #syntax-error-banner.visible {
-    display: block;
-    animation: pulseErr 1.2s infinite ease-in-out;
-  }
+  #syntax-error-banner.visible { display: block; animation: pulseErr 1.2s infinite ease-in-out; }
 
   @keyframes pulseErr {
     0%, 100% { box-shadow: 0 0 10px rgba(255, 51, 85, 0.35); }
     50% { box-shadow: 0 0 22px rgba(255, 51, 85, 0.75); }
   }
 
-  /* Build Status Pill */
+  /* Build Progress Banner */
   #build-status-banner {
     position: absolute;
     top: 14px;
@@ -260,7 +299,7 @@
     gap: 10px;
     padding: 7px 14px;
     border-radius: 6px;
-    background: rgba(5, 22, 16, 0.9);
+    background: rgba(5, 22, 16, 0.92);
     border: 1px solid var(--green);
     color: var(--green);
     font-size: 12px;
@@ -268,10 +307,7 @@
     box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
     pointer-events: none;
   }
-
-  #build-status-banner.visible {
-    display: flex;
-  }
+  #build-status-banner.visible { display: flex; }
 
   .build-bar-track {
     width: 120px;
@@ -296,7 +332,7 @@
     z-index: 50;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     pointer-events: none;
     max-width: 340px;
   }
@@ -312,18 +348,84 @@
     border-bottom: 1px solid rgba(255,255,255,0.08);
     color: var(--text-main);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    animation: toastIn 0.2s ease-out;
+    animation: toastIn 0.18s ease-out;
   }
   .toast.success { border-left-color: var(--green); color: #ccffea; }
   .toast.error { border-left-color: var(--red); color: #ffd0d8; }
   .toast.warn { border-left-color: var(--amber); color: #ffefc2; }
+  .toast.loot { border-left-color: #ffe047; color: #fff6c2; }
 
   @keyframes toastIn {
     from { opacity: 0; transform: translateX(16px); }
     to { opacity: 1; transform: translateX(0); }
   }
 
-  /* Mode Switcher Tabs (DSL / SCRIPT / BLOCK) */
+  /* Cartridge Name & Preset Row */
+  .cart-meta-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cart-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 170px;
+  }
+
+  .cart-name-wrap label {
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .cart-name-input {
+    flex: 1;
+    min-width: 100px;
+    padding: 5px 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    background: #060d18;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 4px;
+    outline: none;
+  }
+  .cart-name-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.25);
+  }
+
+  .preset-picker-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1.2;
+    min-width: 210px;
+  }
+
+  .preset-select {
+    flex: 1;
+    min-width: 130px;
+    padding: 5px 7px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #c8f7ff;
+    background: #060d18;
+    border: 1px solid rgba(0, 255, 136, 0.35);
+    border-radius: 4px;
+    outline: none;
+  }
+  .preset-select:focus {
+    border-color: var(--green);
+  }
+
+  /* Mode Switcher Tabs */
   .mode-bar {
     display: flex;
     align-items: center;
@@ -351,25 +453,19 @@
     background: transparent;
     color: var(--text-dim);
     cursor: pointer;
-    transition: all 0.12s ease;
   }
 
-  .mode-tab:hover {
-    color: var(--text-main);
-  }
-
+  .mode-tab:hover { color: var(--text-main); }
   .mode-tab.active {
     background: rgba(0, 240, 255, 0.18);
     border-color: var(--cyan);
     color: var(--cyan);
   }
-
   .mode-tab[data-mode="script"].active {
     background: rgba(184, 107, 255, 0.2);
     border-color: var(--purple);
     color: #dfb8ff;
   }
-
   .mode-tab[data-mode="block"].active {
     background: rgba(0, 255, 136, 0.18);
     border-color: var(--green);
@@ -381,23 +477,16 @@
     display: none;
     flex-direction: column;
     gap: 6px;
-    background: rgba(3, 8, 15, 0.72);
+    background: rgba(3, 8, 15, 0.78);
     border: 1px solid rgba(0, 255, 136, 0.3);
     border-radius: 6px;
     padding: 8px;
-    max-height: 220px;
+    max-height: 235px;
     overflow-y: auto;
   }
+  .block-editor-wrap.active { display: flex; }
 
-  .block-editor-wrap.active {
-    display: flex;
-  }
-
-  .block-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
+  .block-list { display: flex; flex-direction: column; gap: 5px; }
 
   .block-row {
     display: flex;
@@ -416,12 +505,7 @@
     border-color: rgba(0, 255, 136, 0.25);
   }
 
-  .block-idx {
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--text-dim);
-    min-width: 16px;
-  }
+  .block-idx { font-size: 10px; font-weight: 700; color: var(--text-dim); min-width: 16px; }
 
   .block-tag {
     font-size: 10px;
@@ -431,7 +515,6 @@
     background: rgba(0, 240, 255, 0.18);
     color: var(--cyan);
   }
-
   .block-row.kind-cmd .block-tag {
     background: rgba(0, 255, 136, 0.18);
     color: var(--green);
@@ -440,33 +523,19 @@
   .block-select, .block-num {
     font-family: var(--mono);
     font-size: 11px;
-    padding: 3px 5px;
+    padding: 3px 4px;
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: #08111f;
     color: var(--text-main);
     outline: none;
   }
+  .block-select:focus, .block-num:focus { border-color: var(--cyan); }
+  .block-num { width: 52px; }
+  .block-logic { border-color: rgba(184, 107, 255, 0.45); color: #dfb8ff; }
 
-  .block-select:focus, .block-num:focus {
-    border-color: var(--cyan);
-  }
-
-  .block-num {
-    width: 58px;
-  }
-
-  .block-arrow {
-    color: var(--amber);
-    font-weight: 700;
-    padding: 0 2px;
-  }
-
-  .block-actions {
-    margin-left: auto;
-    display: flex;
-    gap: 3px;
-  }
+  .block-arrow { color: var(--amber); font-weight: 700; padding: 0 2px; }
+  .block-actions { margin-left: auto; display: flex; gap: 3px; }
 
   .block-mini-btn {
     width: 22px;
@@ -482,38 +551,14 @@
     align-items: center;
     justify-content: center;
   }
+  .block-mini-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(0, 240, 255, 0.18); }
+  .block-mini-btn.del:hover { border-color: var(--red); background: rgba(255, 51, 85, 0.25); color: #fff; }
+  .block-mini-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-  .block-mini-btn:hover:not(:disabled) {
-    border-color: var(--cyan);
-    background: rgba(0, 240, 255, 0.18);
-  }
+  .block-add-bar { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 2px; }
+  .block-empty { font-size: 11px; color: var(--text-dim); text-align: center; padding: 12px 4px; }
 
-  .block-mini-btn.del:hover {
-    border-color: var(--red);
-    background: rgba(255, 51, 85, 0.25);
-    color: #fff;
-  }
-
-  .block-mini-btn:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  .block-add-bar {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    padding-top: 2px;
-  }
-
-  .block-empty {
-    font-size: 11px;
-    color: var(--text-dim);
-    text-align: center;
-    padding: 12px 4px;
-  }
-
-  /* Terminal Translucent Overlay (Realtime Code Editor) */
+  /* Realtime Terminal Overlay */
   #terminal-overlay {
     position: absolute;
     inset: 0;
@@ -523,26 +568,23 @@
     justify-content: center;
     padding: 16px;
     background: rgba(0, 0, 0, 0.26);
-    pointer-events: auto;
   }
-
-  #terminal-overlay.open {
-    display: flex;
-  }
+  #terminal-overlay.open { display: flex; }
 
   .terminal-window {
-    width: min(640px, 95vw);
-    max-height: 88vh;
+    width: min(680px, 95vw);
+    max-height: calc(100dvh - 24px);
     background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(3px);
     border: 1px solid var(--green);
     border-radius: 8px;
-    box-shadow: 0 0 32px rgba(0, 255, 136, 0.22), inset 0 0 20px rgba(0, 255, 136, 0.06);
+    box-shadow: 0 0 32px rgba(0, 255, 136, 0.22);
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
+  .terminal-header, .terminal-tabs, .terminal-footer { flex-shrink: 0; }
   .terminal-header {
     display: flex;
     align-items: center;
@@ -555,23 +597,10 @@
     color: var(--green);
   }
 
-  .terminal-warning {
-    font-size: 11px;
-    color: var(--amber);
-    font-weight: 600;
-    animation: pulseWarn 1.4s infinite;
-  }
+  .terminal-warning { font-size: 11px; color: var(--amber); animation: pulseWarn 1.4s infinite; }
+  @keyframes pulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-  @keyframes pulseWarn {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.45; }
-  }
-
-  .terminal-tabs {
-    display: flex;
-    gap: 6px;
-    padding: 8px 14px 0;
-  }
+  .terminal-tabs { display: flex; gap: 6px; padding: 8px 14px 0; }
 
   .term-tab {
     flex: 1;
@@ -586,7 +615,6 @@
     color: var(--text-dim);
     cursor: pointer;
   }
-
   .term-tab.active {
     background: rgba(0, 255, 136, 0.16);
     border-color: var(--green);
@@ -598,11 +626,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .dsl-ref {
-    font-size: 11px;
+    font-size: 10.5px;
     color: #9ec4b4;
     line-height: 1.5;
     background: rgba(0, 0, 0, 0.48);
@@ -610,10 +641,7 @@
     border-radius: 4px;
     border: 1px solid rgba(0, 255, 136, 0.18);
   }
-
-  .dsl-ref code {
-    color: var(--cyan);
-  }
+  .dsl-ref code { color: var(--cyan); }
 
   #terminal-textarea {
     width: 100%;
@@ -625,15 +653,11 @@
     color: #b8ffe0;
     font-family: var(--mono);
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.5;
     resize: vertical;
     outline: none;
   }
-
-  #terminal-textarea:focus {
-    border-color: var(--green);
-    box-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
-  }
+  #terminal-textarea:focus { border-color: var(--green); }
 
   .terminal-footer {
     display: flex;
@@ -646,10 +670,7 @@
     flex-wrap: wrap;
   }
 
-  .term-hint {
-    font-size: 11px;
-    color: var(--text-dim);
-  }
+  .term-hint { font-size: 11px; color: var(--text-dim); }
 
   /* Debug Side Panel */
   #debug-panel {
@@ -657,9 +678,9 @@
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(390px, 94vw);
-    z-index: 30;
-    background: rgba(9, 14, 24, 0.95);
+    width: min(410px, 95vw);
+    z-index: 45;
+    background: rgba(9, 14, 24, 0.96);
     backdrop-filter: blur(6px);
     border-left: 1px solid var(--border-bright);
     box-shadow: -8px 0 28px rgba(0, 0, 0, 0.6);
@@ -668,10 +689,7 @@
     transform: translateX(100%);
     transition: transform 0.22s ease;
   }
-
-  #debug-panel.open {
-    transform: translateX(0);
-  }
+  #debug-panel.open { transform: translateX(0); }
 
   .debug-header {
     display: flex;
@@ -688,10 +706,11 @@
   .debug-content {
     flex: 1;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
   }
 
   .debug-section {
@@ -712,41 +731,51 @@
     text-transform: uppercase;
   }
 
-  .debug-btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+  .debug-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .debug-btn-row .btn { flex: 1; min-width: 90px; text-align: center; }
 
-  .debug-btn-row .btn {
-    flex: 1;
-    min-width: 90px;
-    text-align: center;
-  }
-
-  .bot-selector {
-    display: flex;
-    gap: 5px;
-  }
-
-  .bot-tab {
-    flex: 1;
-    padding: 5px 6px;
+  #bot-select-dropdown {
+    width: 100%;
+    padding: 6px 8px;
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #07101c;
+    color: #ffb0be;
+    border: 1px solid rgba(255, 51, 85, 0.45);
+    border-radius: 4px;
+    outline: none;
+  }
+
+  .bot-cart-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .bot-cart-tab {
+    flex: 1;
+    padding: 5px 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
     font-weight: 700;
     border-radius: 4px;
     border: 1px solid rgba(255, 51, 85, 0.3);
-    background: rgba(255, 51, 85, 0.08);
+    background: rgba(255, 51, 85, 0.06);
     color: #ff99aa;
     cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .bot-tab.active {
+  .bot-cart-tab.active {
     background: rgba(255, 51, 85, 0.25);
     border-color: var(--red);
     color: #fff;
-    box-shadow: 0 0 8px rgba(255, 51, 85, 0.35);
+  }
+
+  .bot-cart-tab.running {
+    box-shadow: inset 0 -2px 0 var(--green);
   }
 
   #bot-code-editor {
@@ -764,10 +793,6 @@
     outline: none;
   }
 
-  #bot-code-editor:focus {
-    border-color: var(--red);
-  }
-
   .bot-status-line {
     font-size: 11px;
     color: var(--text-dim);
@@ -776,7 +801,7 @@
   }
 
   #mini-console {
-    height: 140px;
+    height: 135px;
     overflow-y: auto;
     background: #04070d;
     border: 1px solid rgba(0, 240, 255, 0.2);
@@ -786,10 +811,7 @@
     line-height: 1.45;
   }
 
-  .log-entry {
-    margin-bottom: 2px;
-    word-break: break-all;
-  }
+  .log-entry { margin-bottom: 2px; word-break: break-all; }
   .log-player { color: var(--cyan); }
   .log-bot { color: #ff7790; }
   .log-sys { color: var(--green); }
@@ -802,27 +824,17 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    padding: 8px 14px;
-    background: rgba(6, 10, 18, 0.94);
+    gap: 12px;
+    padding: 7px 14px;
+    background: rgba(6, 10, 18, 0.95);
     border-top: 1px solid var(--border-dim);
     flex-shrink: 0;
     flex-wrap: wrap;
   }
 
-  .hud-gauges {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
+  .hud-gauges { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
-  .gauge-box {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 120px;
-  }
+  .gauge-box { display: flex; flex-direction: column; gap: 3px; min-width: 110px; }
 
   .gauge-label {
     display: flex;
@@ -830,11 +842,7 @@
     font-size: 11px;
     color: var(--text-dim);
   }
-
-  .gauge-label span:last-child {
-    color: var(--text-main);
-    font-weight: 700;
-  }
+  .gauge-label span:last-child { color: var(--text-main); font-weight: 700; }
 
   .gauge-track {
     width: 100%;
@@ -843,51 +851,53 @@
     border-radius: 4px;
     overflow: hidden;
   }
-
-  .gauge-fill {
-    height: 100%;
-    transition: width 0.08s linear;
-  }
-
+  .gauge-fill { height: 100%; transition: width 0.08s linear; }
   #hp-fill { background: linear-gradient(90deg, #0088ff, #00f0ff); }
   #ammo-fill { background: linear-gradient(90deg, #00b866, #00ff88); }
   #cpu-fill { background: linear-gradient(90deg, #ffaa00, #ff4455); }
 
-  .cartridge-bar {
+  .module-badges {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 5px;
   }
 
+  .mod-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.28);
+  }
+  .mod-badge.owned-sg { border-color: #ff9933; background: rgba(255, 153, 51, 0.22); color: #ffcc88; }
+  .mod-badge.owned-sn { border-color: #00f0ff; background: rgba(0, 240, 255, 0.2); color: #a8f8ff; }
+  .mod-badge.owned-emp { border-color: #b86bff; background: rgba(184, 107, 255, 0.24); color: #e2c2ff; }
+
+  .cartridge-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
   .cart-slot {
-    position: relative;
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 6px 11px;
+    gap: 6px;
+    padding: 5px 10px;
     border-radius: 5px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.03);
     color: var(--text-dim);
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11.5px;
     cursor: pointer;
     transition: all 0.14s ease;
   }
-
-  .cart-slot:hover {
-    border-color: rgba(0, 240, 255, 0.5);
-    color: var(--text-main);
-  }
-
+  .cart-slot:hover { border-color: rgba(0, 240, 255, 0.5); color: var(--text-main); }
   .cart-slot.active {
     background: rgba(0, 240, 255, 0.16);
     border-color: var(--cyan);
     color: #fff;
-    box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
   }
-
   .cart-slot.has-error {
     border-color: var(--red);
     background: rgba(255, 51, 85, 0.16);
@@ -898,8 +908,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     border-radius: 3px;
     background: rgba(0, 240, 255, 0.18);
     color: var(--cyan);
@@ -913,12 +923,6 @@
     border-radius: 3px;
     background: rgba(255, 255, 255, 0.08);
     color: var(--text-dim);
-    text-transform: uppercase;
-  }
-
-  .cart-slot.has-error .cart-key {
-    background: rgba(255, 51, 85, 0.3);
-    color: var(--red);
   }
 
   /* Pre-Match Lobby Overlay */
@@ -930,61 +934,49 @@
     align-items: center;
     justify-content: center;
     padding: 14px;
-    background: rgba(5, 9, 16, 0.82);
+    background: rgba(5, 9, 16, 0.84);
     backdrop-filter: blur(4px);
   }
-
-  #lobby-overlay.open {
-    display: flex;
-  }
+  #lobby-overlay.open { display: flex; }
 
   .lobby-window {
-    width: min(780px, 96vw);
-    max-height: min(670px, 90vh);
+    width: min(840px, 96vw);
+    max-height: min(690px, calc(100dvh - 20px));
     background: rgba(10, 16, 28, 0.96);
     border: 1px solid var(--cyan);
     border-radius: 10px;
-    box-shadow: 0 0 40px rgba(0, 240, 255, 0.22), inset 0 0 24px rgba(0, 240, 255, 0.05);
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.22);
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
+  .lobby-header, .lobby-footer { flex-shrink: 0; }
   .lobby-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 12px 16px;
+    padding: 11px 16px;
     background: rgba(0, 240, 255, 0.09);
     border-bottom: 1px solid var(--border-dim);
   }
 
-  .lobby-title {
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--cyan);
-  }
-
-  .lobby-sub {
-    font-size: 11px;
-    color: var(--text-dim);
-  }
+  .lobby-title { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--cyan); }
+  .lobby-sub { font-size: 11px; color: var(--text-dim); }
 
   .lobby-body {
-    padding: 12px 16px;
+    padding: 11px 16px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
+    flex: 1;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     min-height: 0;
   }
 
-  .lobby-tabs {
-    display: flex;
-    gap: 6px;
-  }
+  .lobby-tabs { display: flex; gap: 6px; }
 
   .lobby-tab {
     flex: 1;
@@ -997,23 +989,13 @@
     border-radius: 5px;
     color: var(--text-dim);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
   }
-
   .lobby-tab.active {
     background: rgba(0, 240, 255, 0.16);
     border-color: var(--cyan);
     color: #fff;
-    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
   }
-
-  .lobby-tab.has-error {
-    border-color: var(--red);
-    color: #ff99aa;
-  }
+  .lobby-tab.has-error { border-color: var(--red); color: #ff99aa; }
 
   .lobby-status-row {
     display: flex;
@@ -1024,46 +1006,36 @@
     flex-wrap: wrap;
   }
 
-  #lobby-validation {
-    font-weight: 700;
-    color: var(--green);
-  }
+  #lobby-validation { font-weight: 700; color: var(--green); }
 
   #lobby-textarea {
     width: 100%;
-    height: 195px;
+    height: 190px;
     padding: 10px 12px;
     background: #050a12;
     border: 1px solid rgba(0, 240, 255, 0.35);
     border-radius: 6px;
     color: #c8f7ff;
     font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: 12.5px;
+    line-height: 1.5;
     resize: vertical;
     outline: none;
   }
-
-  #lobby-textarea:focus {
-    border-color: var(--cyan);
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
-  }
+  #lobby-textarea:focus { border-color: var(--cyan); }
 
   .lobby-bot-picker {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     font-size: 11px;
     color: var(--text-dim);
   }
 
-  .bot-count-group {
-    display: flex;
-    gap: 4px;
-  }
+  .bot-count-group { display: flex; gap: 4px; }
 
   .bot-count-btn {
-    padding: 4px 10px;
+    padding: 4px 9px;
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 700;
@@ -1073,12 +1045,10 @@
     color: #ff99aa;
     cursor: pointer;
   }
-
   .bot-count-btn.active {
     background: rgba(255, 51, 85, 0.28);
     border-color: var(--red);
     color: #fff;
-    box-shadow: 0 0 8px rgba(255, 51, 85, 0.35);
   }
 
   .lobby-footer {
@@ -1086,8 +1056,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 12px 16px;
-    background: rgba(0, 0, 0, 0.42);
+    padding: 11px 16px;
+    background: rgba(0, 0, 0, 0.44);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     flex-wrap: wrap;
   }
@@ -1100,38 +1070,24 @@
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(4, 8, 14, 0.78);
-    backdrop-filter: blur(4px);
+    background: rgba(4, 8, 14, 0.72);
+    backdrop-filter: blur(3px);
   }
-
-  #result-overlay.visible {
-    display: flex;
-  }
+  #result-overlay.visible { display: flex; }
 
   .result-card {
     text-align: center;
-    padding: 28px 36px;
+    padding: 26px 34px;
     border-radius: 10px;
     background: var(--bg-panel);
     border: 1px solid var(--cyan);
     box-shadow: 0 0 40px rgba(0, 240, 255, 0.25);
-    max-width: 90vw;
+    max-width: 92vw;
   }
 
-  .result-title {
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    margin-bottom: 8px;
-  }
+  .result-title { font-size: 26px; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .result-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
 
-  .result-sub {
-    font-size: 13px;
-    color: var(--text-dim);
-    margin-bottom: 20px;
-  }
-
-  /* On-Screen Terminal Access Button (shown when player AI is near a terminal) */
   #touch-edit-btn {
     position: absolute;
     bottom: 18px;
@@ -1142,13 +1098,162 @@
     font-size: 13px;
     box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
   }
+  #touch-edit-btn.visible { display: block; }
 
-  #touch-edit-btn.visible {
-    display: block;
-  }
-
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     .controls-hint { display: none; }
+
+    /* Top bar compact & tap-friendly */
+    #top-bar {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .brand { font-size: 12px; }
+    .top-actions { gap: 5px; }
+    .stat-pill { font-size: 10px; padding: 3px 6px; }
+    .btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    /* Move compact minimap to top-left on mobile so bottom area stays clear for controls */
+    #minimap-wrap {
+      top: 10px;
+      left: 10px;
+      bottom: auto;
+      padding: 3px;
+    }
+    #minimap-canvas { width: 112px; height: 84px; }
+    .minimap-legend { display: none; }
+
+    #syntax-error-banner {
+      top: 104px;
+      left: 10px;
+      font-size: 11px;
+      padding: 6px 10px;
+    }
+
+    #touch-edit-btn {
+      bottom: 12px;
+      right: 12px;
+      min-height: 44px;
+      padding: 10px 18px;
+      font-size: 13px;
+    }
+
+    /* Bottom HUD: clean 2-row layout with large tap targets */
+    #bottom-hud {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .hud-gauges {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .gauge-box { min-width: 0; }
+    .gauge-label { font-size: 10px; }
+    .module-badges {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+    .cartridge-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .cart-slot {
+      justify-content: center;
+      min-height: 38px;
+      padding: 6px 4px;
+      font-size: 11px;
+      gap: 4px;
+    }
+    .cart-mode-pill { display: none; }
+
+    /* Lobby & Terminal Overlays: prevent iOS auto-zoom and keep footer buttons always clickable */
+    #lobby-overlay, #terminal-overlay {
+      padding: 8px;
+      align-items: stretch;
+    }
+    .lobby-window, .terminal-window {
+      width: 100%;
+      max-height: 100%;
+      height: 100%;
+    }
+    .lobby-header, .terminal-header {
+      padding: 8px 10px;
+    }
+    .lobby-title { font-size: 12.5px; }
+    .lobby-sub { font-size: 10px; }
+    .lobby-body, .terminal-body {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .lobby-tab, .term-tab {
+      min-height: 36px;
+      padding: 6px 4px;
+      font-size: 11px;
+    }
+    .mode-tab {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .bot-count-btn {
+      min-height: 34px;
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+    .block-mini-btn {
+      width: 30px;
+      height: 30px;
+      font-size: 13px;
+    }
+    .block-select, .block-num {
+      min-height: 32px;
+      font-size: 13px;
+      padding: 4px 6px;
+    }
+    /* 16px prevents automatic browser zoom on mobile focus */
+    #lobby-textarea, #terminal-textarea, #bot-code-editor, .cart-name-input, .preset-select {
+      font-size: 16px;
+    }
+    #lobby-textarea, #terminal-textarea, #bot-code-editor {
+      height: 120px;
+      min-height: 105px;
+    }
+    .cart-name-input, .preset-select {
+      min-height: 36px;
+    }
+    .lobby-footer, .terminal-footer {
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    #btn-lobby-start {
+      width: 100%;
+      min-height: 44px;
+      font-size: 14px;
+    }
+    .terminal-footer > div {
+      width: 100%;
+      display: flex;
+    }
+    .terminal-footer > div .btn {
+      flex: 1;
+      min-height: 42px;
+    }
+    .term-hint { display: none; }
+    .result-card {
+      padding: 20px 18px;
+    }
+    .result-card .btn {
+      min-height: 42px;
+      width: 100%;
+    }
   }
 </style>
 </head>
@@ -1161,21 +1266,39 @@
       <span>CODE://ROYALE</span>
     </div>
     <div class="controls-hint">
-      <span class="auto-badge">100% 自律AIバトロワ</span>
       <span><span class="key-badge">1-3</span>カートリッジ切替</span>
       <span><span class="key-badge">E</span>端末近くでリアルタイム編集</span>
     </div>
     <div class="top-actions">
-      <div class="stat-pill">生存: <strong id="alive-bots-count">3</strong></div>
+      <div class="stat-pill">生存: <strong id="alive-count-text">6</strong></div>
+      <div class="stat-pill storm-pill">STORM: <strong id="storm-status-text">待機</strong></div>
       <button id="btn-lobby" class="btn btn-green" type="button">LOBBY</button>
       <button id="btn-sound" class="btn" type="button">SFX: ON</button>
-      <button id="btn-debug-toggle" class="btn btn-amber" type="button">DEBUG PANEL</button>
+      <button id="btn-debug-toggle" class="btn btn-amber" type="button">DEBUG</button>
     </div>
   </header>
 
   <!-- Main Stage -->
   <main id="stage-wrap">
     <canvas id="game-canvas"></canvas>
+
+    <!-- Minimap -->
+    <div id="minimap-wrap">
+      <canvas id="minimap-canvas" width="192" height="144"></canvas>
+      <div class="minimap-legend">
+        <span style="color:#00f0ff;">●自機</span>
+        <span style="color:#ff3355;">●敵</span>
+        <span style="color:#00ff88;">■端末</span>
+        <span style="color:#ffe047;">■宝箱</span>
+      </div>
+    </div>
+
+    <!-- Spectate Banner -->
+    <div id="spectate-banner">
+      <span id="spectate-text">SPECTATING: Bot 1</span>
+      <button id="btn-spectate-next" class="btn" type="button" style="padding:2px 8px; font-size:11px;">視点切替</button>
+      <button id="btn-spectate-lobby" class="btn btn-green" type="button" style="padding:2px 8px; font-size:11px;">ロビーへ</button>
+    </div>
 
     <!-- Syntax Error Alert -->
     <div id="syntax-error-banner">SYNTAX ERROR (Line 1)</div>
@@ -1198,14 +1321,24 @@
       <div class="terminal-window">
         <div class="terminal-header">
           <span>// TERMINAL ACCESS — LIVE CARTRIDGE EDITOR</span>
-          <span class="terminal-warning">LIVE: 自律戦闘継続中!</span>
+          <span class="terminal-warning">LIVE: 自律バトロワ進行中!</span>
         </div>
         <div class="terminal-tabs" id="terminal-tabs">
-          <button class="term-tab active" data-slot="0" type="button">[1] バランス</button>
-          <button class="term-tab" data-slot="1" type="button">[2] 突撃迎撃</button>
-          <button class="term-tab" data-slot="2" type="button">[3] 端末籠城</button>
+          <button class="term-tab active" data-slot="0" type="button">[1] 万能戦術</button>
+          <button class="term-tab" data-slot="1" type="button">[2] 近接アサルト</button>
+          <button class="term-tab" data-slot="2" type="button">[3] 端末ハッカー</button>
         </div>
         <div class="terminal-body">
+          <div class="cart-meta-bar">
+            <div class="cart-name-wrap">
+              <label for="term-name-input">名称:</label>
+              <input id="term-name-input" class="cart-name-input" type="text" maxlength="14" placeholder="カートリッジ名">
+            </div>
+            <div class="preset-picker-wrap">
+              <select id="term-preset-select" class="preset-select" aria-label="プリセットを選択"></select>
+              <button id="btn-term-load-preset" class="btn btn-green" type="button" style="padding:4px 9px; font-size:11px;">読込</button>
+            </div>
+          </div>
           <div class="mode-bar">
             <div class="mode-tabs" id="term-mode-tabs">
               <button class="mode-tab active" data-mode="dsl" type="button">DSL</button>
@@ -1219,7 +1352,7 @@
           <div id="term-block-editor" class="block-editor-wrap"></div>
         </div>
         <div class="terminal-footer">
-          <span class="term-hint">Escでキャンセル / 適用時は3秒ビルドが発生</span>
+          <span class="term-hint">Escでキャンセル / 適用時は3秒ビルド＆波紋アラート発生</span>
           <div style="display:flex; gap:8px;">
             <button id="btn-term-cancel" class="btn" type="button">閉じる (Esc)</button>
             <button id="btn-term-compile" class="btn btn-green" type="button">コンパイル＆適用 (3.0s)</button>
@@ -1231,31 +1364,39 @@
     <!-- Debug Panel -->
     <aside id="debug-panel" aria-label="デバッグパネル">
       <div class="debug-header">
-        <span>// DEBUG &amp; AI SANDBOX</span>
+        <span>// DEBUG &amp; AI SANDBOX (MAX 15 BOTS)</span>
         <button id="btn-debug-close" class="btn" type="button" style="padding:2px 8px;">✕</button>
       </div>
       <div class="debug-content">
-        <!-- Test Controls -->
         <div class="debug-section">
           <div class="debug-section-title">テスト用コントロール</div>
           <div class="debug-btn-row">
             <button id="btn-pause" class="btn btn-amber" type="button">一時停止</button>
             <button id="btn-heal" class="btn btn-green" type="button">全員HP全回復</button>
-            <button id="btn-respawn" class="btn btn-red" type="button">リスポーン / リセット</button>
+            <button id="btn-respawn" class="btn btn-red" type="button">リスポーン</button>
           </div>
         </div>
 
-        <!-- Bot AI Editor -->
         <div class="debug-section">
           <div class="debug-section-title">敵Bot AIエディタ（即時適用）</div>
-          <div class="bot-selector" id="bot-selector">
-            <button class="bot-tab active" data-bot="0" type="button">Bot 1</button>
-            <button class="bot-tab" data-bot="1" type="button">Bot 2</button>
-            <button class="bot-tab" data-bot="2" type="button">Bot 3</button>
-          </div>
+          <select id="bot-select-dropdown" aria-label="編集するBotを選択"></select>
           <div class="bot-status-line">
-            <span id="bot-meta-role">突撃型 (RUSHER)</span>
+            <span id="bot-meta-role">突撃型</span>
             <span id="bot-meta-status" style="color:var(--green);">OK</span>
+          </div>
+          <div class="bot-cart-tabs" id="bot-cart-tabs">
+            <button class="bot-cart-tab active" data-slot="0" type="button">[1] Slot1</button>
+            <button class="bot-cart-tab" data-slot="1" type="button">[2] Slot2</button>
+            <button class="bot-cart-tab" data-slot="2" type="button">[3] Slot3</button>
+          </div>
+          <div class="cart-meta-bar">
+            <div class="cart-name-wrap" style="min-width:120px;">
+              <input id="bot-cart-name-input" class="cart-name-input" type="text" maxlength="14" placeholder="Botスロット名">
+            </div>
+            <div class="preset-picker-wrap" style="min-width:160px;">
+              <select id="bot-preset-select" class="preset-select" aria-label="Bot用プリセットを選択"></select>
+              <button id="btn-bot-load-preset" class="btn btn-green" type="button" style="padding:4px 8px; font-size:11px;">読込</button>
+            </div>
           </div>
           <div class="mode-bar">
             <div class="mode-tabs" id="bot-mode-tabs">
@@ -1271,8 +1412,7 @@
           </div>
         </div>
 
-        <!-- Mini Console -->
-        <div class="debug-section" style="flex:1; min-height:170px;">
+        <div class="debug-section" style="flex:1; min-height:165px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="debug-section-title">実行ログ（ミニコンソール）</span>
             <button id="btn-clear-log" class="btn" type="button" style="padding:2px 6px; font-size:10px;">CLEAR</button>
@@ -1287,16 +1427,27 @@
       <div class="lobby-window">
         <div class="lobby-header">
           <div>
-            <div class="lobby-title">// PRE-MATCH LOBBY — CARTRIDGE GARAGE</div>
-            <div class="lobby-sub">移動も戦闘も100%コードで自律実行。DSL / SCRIPT / BLOCK を自由に切り替えて出撃準備できます。</div>
+            <div class="lobby-title">// PRE-MATCH LOBBY — CARTRIDGE GARAGE (2400×1800 BR)</div>
+            <div class="lobby-sub">最大16人乱戦・宝箱モジュール・収縮ストーム・AND/OR複合条件・CPU 12コスト制対応</div>
           </div>
           <span class="stat-pill" style="border-color:rgba(0,240,255,0.35); color:var(--cyan);">STANDBY</span>
         </div>
         <div class="lobby-body">
           <div class="lobby-tabs" id="lobby-tabs">
-            <button class="lobby-tab active" data-slot="0" type="button">[1] バランス</button>
-            <button class="lobby-tab" data-slot="1" type="button">[2] 突撃迎撃</button>
-            <button class="lobby-tab" data-slot="2" type="button">[3] 端末籠城</button>
+            <button class="lobby-tab active" data-slot="0" type="button">[1] 万能戦術</button>
+            <button class="lobby-tab" data-slot="1" type="button">[2] 近接アサルト</button>
+            <button class="lobby-tab" data-slot="2" type="button">[3] 端末ハッカー</button>
+          </div>
+
+          <div class="cart-meta-bar">
+            <div class="cart-name-wrap">
+              <label for="lobby-name-input">カートリッジ名:</label>
+              <input id="lobby-name-input" class="cart-name-input" type="text" maxlength="14" placeholder="カートリッジ名">
+            </div>
+            <div class="preset-picker-wrap">
+              <select id="lobby-preset-select" class="preset-select" aria-label="プリセットを選択"></select>
+              <button id="btn-lobby-load-preset" class="btn btn-green" type="button" style="padding:4px 10px; font-size:11px;">プリセット読込</button>
+            </div>
           </div>
 
           <div class="mode-bar">
@@ -1305,26 +1456,37 @@
               <button class="mode-tab" data-mode="script" type="button">SCRIPT</button>
               <button class="mode-tab" data-mode="block" type="button">BLOCK</button>
             </div>
-            <button id="btn-lobby-reset-slot" class="btn" type="button" style="padding:3px 8px; font-size:11px;">このスロットを初期値に戻す</button>
+            <button id="btn-lobby-reset-slot" class="btn" type="button" style="padding:3px 8px; font-size:11px;">初期値に戻す</button>
           </div>
 
           <div id="lobby-ref" class="dsl-ref" style="border-color:rgba(0,240,255,0.22); color:#a6c8dc;"></div>
 
           <div class="lobby-status-row">
-            <span id="lobby-validation">SYNTAX OK — 6 / 8 LINES</span>
-            <span class="term-hint">構文エラーがなければ別モードへ自動変換されます</span>
+            <span id="lobby-validation">SYNTAX OK — 12 / 12 COST</span>
+            <span class="term-hint">コスト超過行はスキップ ／ 構文エラーなしなら別モードへ自動変換</span>
           </div>
 
           <textarea id="lobby-textarea" spellcheck="false" autocomplete="off"></textarea>
           <div id="lobby-block-editor" class="block-editor-wrap"></div>
         </div>
         <div class="lobby-footer">
-          <div class="lobby-bot-picker">
-            <span>敵BOT数 (Bot同士も交戦):</span>
-            <div class="bot-count-group" id="lobby-bot-count">
-              <button class="bot-count-btn" data-count="1" type="button">1体 (1v1)</button>
-              <button class="bot-count-btn active" data-count="2" type="button">2体 (3人乱戦)</button>
-              <button class="bot-count-btn" data-count="3" type="button">3体 (4人乱戦)</button>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="lobby-bot-picker">
+              <span>敵BOT数:</span>
+              <div class="bot-count-group" id="lobby-bot-count">
+                <button class="bot-count-btn" data-count="3" type="button">3体</button>
+                <button class="bot-count-btn active" data-count="5" type="button">5体</button>
+                <button class="bot-count-btn" data-count="9" type="button">9体</button>
+                <button class="bot-count-btn" data-count="15" type="button">15体</button>
+              </div>
+            </div>
+            <div class="lobby-bot-picker">
+              <span>BOT強度:</span>
+              <div class="bot-count-group" id="lobby-bot-diff">
+                <button class="bot-count-btn" data-diff="easy" type="button">弱</button>
+                <button class="bot-count-btn active" data-diff="normal" type="button">標準</button>
+                <button class="bot-count-btn" data-diff="hard" type="button">強</button>
+              </div>
             </div>
           </div>
           <button id="btn-lobby-start" class="btn btn-green" type="button" style="padding:8px 22px; font-size:13px; font-weight:800;">出撃 / START MATCH ▶</button>
@@ -1336,10 +1498,11 @@
     <div id="result-overlay">
       <div class="result-card">
         <div id="result-title" class="result-title" style="color:var(--green);">VICTORY</div>
-        <div id="result-sub" class="result-sub">すべての敵Botプロセスを終了しました。</div>
-        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <button id="btn-result-lobby" class="btn" type="button" style="padding:9px 18px; font-size:13px;">ロビーでコード編集</button>
-          <button id="btn-play-again" class="btn btn-green" type="button" style="padding:9px 22px; font-size:13px;">リスポーンして再戦</button>
+        <div id="result-sub" class="result-sub">バトルロイヤルを制覇しました！</div>
+        <div style="display:flex; gap:9px; justify-content:center; flex-wrap:wrap;">
+          <button id="btn-result-spectate" class="btn" type="button" style="padding:8px 14px; font-size:12px;">観戦を続ける</button>
+          <button id="btn-result-lobby" class="btn" type="button" style="padding:8px 16px; font-size:12px;">ロビーでコード編集</button>
+          <button id="btn-play-again" class="btn btn-green" type="button" style="padding:8px 20px; font-size:12px;">リスポーンして再戦</button>
         </div>
       </div>
     </div>
@@ -1357,15 +1520,20 @@
         <div class="gauge-track"><div id="ammo-fill" class="gauge-fill" style="width:100%;"></div></div>
       </div>
       <div class="gauge-box">
-        <div class="gauge-label"><span>CPU LOAD</span><span id="hud-cpu-text">0 / 8</span></div>
+        <div class="gauge-label"><span>CPU COST</span><span id="hud-cpu-text">0 / 12</span></div>
         <div class="gauge-track"><div id="cpu-fill" class="gauge-fill" style="width:0%;"></div></div>
+      </div>
+      <div class="module-badges" title="宝箱から入手したモジュール">
+        <span id="mod-sg" class="mod-badge">SG</span>
+        <span id="mod-sn" class="mod-badge">SNIPE</span>
+        <span id="mod-emp" class="mod-badge">EMP</span>
       </div>
     </div>
 
     <div class="cartridge-bar" id="cartridge-bar">
-      <button class="cart-slot active" data-slot="0" type="button"><span class="cart-key">1</span><span>バランス</span><span class="cart-mode-pill" data-pill="0">DSL</span></button>
-      <button class="cart-slot" data-slot="1" type="button"><span class="cart-key">2</span><span>突撃迎撃</span><span class="cart-mode-pill" data-pill="1">DSL</span></button>
-      <button class="cart-slot" data-slot="2" type="button"><span class="cart-key">3</span><span>端末籠城</span><span class="cart-mode-pill" data-pill="2">DSL</span></button>
+      <button class="cart-slot active" data-slot="0" type="button"><span class="cart-key">1</span><span class="cart-label">万能戦術</span><span class="cart-mode-pill" data-pill="0">DSL</span></button>
+      <button class="cart-slot" data-slot="1" type="button"><span class="cart-key">2</span><span class="cart-label">近接アサルト</span><span class="cart-mode-pill" data-pill="1">DSL</span></button>
+      <button class="cart-slot" data-slot="2" type="button"><span class="cart-key">3</span><span class="cart-label">端末ハッカー</span><span class="cart-mode-pill" data-pill="2">DSL</span></button>
     </div>
   </footer>
 </div>
@@ -1375,14 +1543,15 @@
   'use strict';
 
   // =========================================================================
-  // Constants & Configuration
+  // Constants, Commands & CPU Cost Table
   // =========================================================================
-  const WORLD_W = 1200;
-  const WORLD_H = 720;
-  const MAX_CPU_LINES = 8;
+  const WORLD_W = 2400;
+  const WORLD_H = 1800;
+  const MAX_CPU_COST = 12;
+  const MAX_BLOCKS = 12;
   const BUILD_DURATION = 3.0;
-  const TERMINAL_INTERACT_DIST = 82;
-  const ORBIT_TERM_RADIUS = 56;
+  const TERMINAL_INTERACT_DIST = 88;
+  const ORBIT_TERM_RADIUS = 58;
   const MAX_WALLS_PER_OWNER = 4;
 
   const VAR_OPTIONS = [
@@ -1391,116 +1560,358 @@
     { value: 'enemy_hp', label: 'enemy_hp (敵HP)' },
     { value: 'ammo', label: 'ammo (EN)' },
     { value: 'term_dist', label: 'term_dist (端末距離)' },
-    { value: 'bullet_dist', label: 'bullet_dist (弾距離)' }
+    { value: 'bullet_dist', label: 'bullet_dist (弾距離)' },
+    { value: 'los', label: 'los (射線 1/0)' },
+    { value: 'in_storm', label: 'in_storm (嵐外 1/0)' },
+    { value: 'chest_dist', label: 'chest_dist (宝箱距離)' },
+    { value: 'alive_count', label: 'alive_count (生存数)' },
+    { value: 'enemy_hacking', label: 'enemy_hacking (敵端末 1/0)' }
   ];
 
   const OP_OPTIONS = ['<', '<=', '>', '>=', '==', '!='];
 
+  const CMD_COST = {
+    APPROACH: 1,
+    STRAFE: 1,
+    RETREAT: 1,
+    GO_TERM: 1,
+    ORBIT_TERM: 1,
+    GO_SAFE: 1,
+    LOOT: 1,
+    TARGET_NEAR: 1,
+    TARGET_LOW_HP: 1,
+    TARGET_TERM: 1,
+    SHOOT: 2,
+    BUILD: 2,
+    DASH: 2,
+    SHOTGUN: 3,
+    SNIPE: 3,
+    EMP: 3
+  };
+
   const CMD_OPTIONS = [
-    { value: 'SHOOT', label: 'SHOOT (射撃)' },
-    { value: 'BUILD', label: 'BUILD (壁建築)' },
-    { value: 'DASH', label: 'DASH (緊急回避)' },
-    { value: 'APPROACH', label: 'APPROACH (接近)' },
-    { value: 'STRAFE', label: 'STRAFE (横旋回)' },
-    { value: 'RETREAT', label: 'RETREAT (後退)' },
-    { value: 'GO_TERM', label: 'GO_TERM (端末へ移動)' },
-    { value: 'ORBIT_TERM', label: 'ORBIT_TERM (端末旋回)' }
+    { value: 'SHOOT', label: 'SHOOT (2) 射撃' },
+    { value: 'BUILD', label: 'BUILD (2) 壁建築' },
+    { value: 'DASH', label: 'DASH (2) 回避' },
+    { value: 'SHOTGUN', label: 'SHOTGUN (3) 拡散弾' },
+    { value: 'SNIPE', label: 'SNIPE (3) 貫通狙撃' },
+    { value: 'EMP', label: 'EMP (3) 妨害停止' },
+    { value: 'APPROACH', label: 'APPROACH (1) 接近' },
+    { value: 'STRAFE', label: 'STRAFE (1) 横旋回' },
+    { value: 'RETREAT', label: 'RETREAT (1) 後退' },
+    { value: 'GO_SAFE', label: 'GO_SAFE (1) 安全地帯へ' },
+    { value: 'LOOT', label: 'LOOT (1) 宝箱漁り' },
+    { value: 'GO_TERM', label: 'GO_TERM (1) 端末へ' },
+    { value: 'ORBIT_TERM', label: 'ORBIT_TERM (1) 端末旋回' },
+    { value: 'TARGET_NEAR', label: 'TARGET_NEAR (1) 最寄狙' },
+    { value: 'TARGET_LOW_HP', label: 'TARGET_LOW_HP (1) 低HP狙' },
+    { value: 'TARGET_TERM', label: 'TARGET_TERM (1) 端末敵狙' }
   ];
 
   const VALID_VARS = new Set(VAR_OPTIONS.map((v) => v.value));
   const VALID_OPS = new Set(OP_OPTIONS);
-  const VALID_CMDS = new Set(CMD_OPTIONS.map((c) => c.value));
+  const VALID_CMDS = new Set(Object.keys(CMD_COST));
 
+  const BOT_DIFFICULTY = {
+    easy:   { label: '弱',   hp: 80,  speed: 155, shootCd: 0.62, bulletSpeed: 420, damage: 9  },
+    normal: { label: '標準', hp: 100, speed: 185, shootCd: 0.44, bulletSpeed: 495, damage: 13 },
+    hard:   { label: '強',   hp: 115, speed: 202, shootCd: 0.35, bulletSpeed: 555, damage: 15 }
+  };
+
+  // Static indestructible map obstacles (gray cover blocks across 2400x1800)
+  const STATIC_OBSTACLES = [
+    // Central arena cover around TERM-CORE (1200, 900)
+    { x: 1010, y: 740, w: 110, h: 36 },
+    { x: 1280, y: 740, w: 110, h: 36 },
+    { x: 1010, y: 1024, w: 110, h: 36 },
+    { x: 1280, y: 1024, w: 110, h: 36 },
+    { x: 890, y: 840, w: 38, h: 120 },
+    { x: 1472, y: 840, w: 38, h: 120 },
+    // Mid-ring compounds
+    { x: 630, y: 510, w: 130, h: 48 },
+    { x: 1640, y: 510, w: 130, h: 48 },
+    { x: 630, y: 1242, w: 130, h: 48 },
+    { x: 1640, y: 1242, w: 130, h: 48 },
+    { x: 1140, y: 310, w: 120, h: 52 },
+    { x: 1140, y: 1438, w: 120, h: 52 },
+    { x: 320, y: 830, w: 54, h: 140 },
+    { x: 2026, y: 830, w: 54, h: 140 },
+    // Outer corner rocks/buildings
+    { x: 220, y: 230, w: 96, h: 64 },
+    { x: 2084, y: 230, w: 96, h: 64 },
+    { x: 220, y: 1506, w: 96, h: 64 },
+    { x: 2084, y: 1506, w: 96, h: 64 }
+  ];
+
+  // 5 Terminals (4 outer + 1 central core)
+  const INITIAL_TERMINALS = [
+    { id: 'T0', label: 'TERM-CORE', x: 1200, y: 900, size: 44 },
+    { id: 'T1', label: 'TERM-NW',   x: 460,  y: 420, size: 42 },
+    { id: 'T2', label: 'TERM-NE',   x: 1940, y: 420, size: 42 },
+    { id: 'T3', label: 'TERM-SW',   x: 460,  y: 1380, size: 42 },
+    { id: 'T4', label: 'TERM-SE',   x: 1940, y: 1380, size: 42 }
+  ];
+
+  // Player Preset Cartridges (Cost <= 12)
   const PRESET_CARTRIDGES = [
     {
-      name: 'バランス',
+      name: '万能戦術',
       mode: 'dsl',
       code: [
-        '# バランス(引き撃ち型): 弾回避＋距離維持＋横移動射撃',
+        '# バランス(万能戦術): 嵐回避・弾回避・宝箱漁り・射線確認狙撃',
+        'IF in_storm == 1 THEN GO_SAFE',
         'IF bullet_dist < 85 THEN DASH',
-        'IF dist < 130 THEN BUILD',
-        'IF dist < 180 THEN RETREAT',
-        'IF dist > 380 THEN APPROACH',
+        'IF chest_dist < 260 AND in_storm == 0 THEN LOOT',
+        'IF dist < 155 THEN RETREAT',
+        'IF dist > 380 AND in_storm == 0 THEN APPROACH',
         'STRAFE',
-        'SHOOT'
+        'IF los == 1 AND dist >= 250 THEN SNIPE',
+        'IF los == 1 THEN SHOOT'
       ].join('\n')
     },
     {
-      name: '突撃迎撃',
+      name: '近接アサルト',
       mode: 'dsl',
       code: [
-        '# 突撃迎撃型: 距離を詰めて壁＋近接連射',
-        'IF bullet_dist < 75 THEN DASH',
+        '# 近接アサルト(漁夫＆突撃): 低HPを狙いEMPと拡散弾で制圧',
+        'TARGET_LOW_HP',
+        'IF in_storm == 1 THEN GO_SAFE',
         'IF dist > 165 THEN APPROACH',
-        'IF dist < 215 THEN BUILD',
-        'IF dist < 310 THEN SHOOT',
-        'STRAFE'
+        'IF dist < 210 THEN BUILD',
+        'STRAFE',
+        'IF dist < 260 AND los == 1 THEN EMP',
+        'IF los == 1 THEN SHOTGUN'
       ].join('\n')
     },
     {
-      name: '端末籠城',
+      name: '端末ハッカー',
       mode: 'dsl',
       code: [
-        '# 端末退避＆籠城型: 端末へ走り周囲を旋回しながら迎撃',
-        'IF bullet_dist < 80 THEN DASH',
-        'IF term_dist > 60 THEN GO_TERM',
-        'IF term_dist <= 60 THEN ORBIT_TERM',
-        'IF dist < 190 THEN BUILD',
-        'IF dist < 440 THEN SHOOT'
+        '# 端末ハッカー(退避＆書き換え): 端末へ走り周囲を旋回しながら迎撃',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 85 THEN DASH',
+        'IF term_dist > 62 AND in_storm == 0 THEN GO_TERM',
+        'IF term_dist <= 62 THEN ORBIT_TERM',
+        'IF dist < 200 THEN BUILD',
+        'IF dist < 270 AND los == 1 THEN EMP',
+        'IF los == 1 THEN SHOOT'
       ].join('\n')
     }
   ];
 
-  const INITIAL_BOT_SPECS = [
+  // Full Tactical Preset Library (loadable into any cartridge slot in any mode)
+  const TACTICAL_PRESETS = [
     {
-      id: 'bot1',
-      name: 'Bot 1',
-      role: '近距離突撃型 (RUSHER)',
-      spawnX: 980,
-      spawnY: 160,
-      mode: 'dsl',
-      code: [
-        '# 近距離突撃型: 詰めて撃つ、ピンチで壁',
-        'IF bullet_dist < 70 THEN DASH',
-        'IF hp < 35 THEN BUILD',
-        'IF dist > 155 THEN APPROACH',
-        'IF dist < 270 THEN SHOOT',
-        'STRAFE'
-      ].join('\n')
+      id: 'balanced',
+      label: '万能戦術 (バランス)',
+      name: '万能戦術',
+      code: PRESET_CARTRIDGES[0].code
     },
     {
-      id: 'bot2',
-      name: 'Bot 2',
-      role: '遠距離スナイプ型 (SNIPER)',
-      spawnX: 1020,
-      spawnY: 560,
-      mode: 'dsl',
-      code: [
-        '# 遠距離スナイプ型: 引き撃ちしながら狙撃',
-        'IF bullet_dist < 80 THEN DASH',
-        'IF dist < 210 THEN RETREAT',
-        'IF dist < 260 THEN BUILD',
-        'IF dist > 460 THEN APPROACH',
-        'IF dist <= 560 THEN SHOOT',
-        'STRAFE'
-      ].join('\n')
+      id: 'assault',
+      label: '近接アサルト (漁夫＆突撃)',
+      name: '近接アサルト',
+      code: PRESET_CARTRIDGES[1].code
     },
     {
-      id: 'bot3',
-      name: 'Bot 3',
-      role: '遊撃ビルド型 (TACTICIAN)',
-      spawnX: 600,
-      spawnY: 120,
-      mode: 'dsl',
+      id: 'hacker',
+      label: '端末ハッカー (退避＆籠城)',
+      name: '端末ハッカー',
+      code: PRESET_CARTRIDGES[2].code
+    },
+    {
+      id: 'sniper',
+      label: 'スナイパー (遠距離狙撃)',
+      name: 'スナイパー',
       code: [
-        '# 遊撃ビルド型: 壁を張りつつ横移動で射撃',
-        'IF dist < 220 THEN BUILD',
-        'IF dist > 330 THEN APPROACH',
-        'IF dist < 150 THEN RETREAT',
+        '# 遠距離狙撃型: 距離を保ち射線が通ればSNIPEで貫通狙撃',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 90 THEN DASH',
+        'IF dist < 260 THEN RETREAT',
+        'IF dist > 520 AND in_storm == 0 THEN APPROACH',
         'STRAFE',
-        'IF ammo >= 24 THEN SHOOT'
+        'IF los == 1 THEN SNIPE',
+        'IF los == 1 THEN SHOOT'
+      ].join('\n')
+    },
+    {
+      id: 'looter',
+      label: 'トレジャーハンター (宝箱特化)',
+      name: '宝箱ハンター',
+      code: [
+        '# 宝箱特化型: 最優先で宝箱を回収し特殊武器で圧倒',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF chest_dist < 700 AND in_storm == 0 THEN LOOT',
+        'IF bullet_dist < 85 THEN DASH',
+        'STRAFE',
+        'IF dist < 230 AND los == 1 THEN SHOTGUN',
+        'IF dist >= 230 AND los == 1 THEN SNIPE',
+        'IF los == 1 THEN SHOOT'
+      ].join('\n')
+    },
+    {
+      id: 'hyena',
+      label: 'ハイエナ (低HP漁夫の利)',
+      name: 'ハイエナ',
+      code: [
+        '# 漁夫特化型: 最もHPが低い敵をロックして狙い撃ち',
+        'TARGET_LOW_HP',
+        'IF in_storm == 1 OR hp < 25 THEN GO_SAFE',
+        'IF bullet_dist < 85 THEN DASH',
+        'IF dist > 260 AND in_storm == 0 THEN APPROACH',
+        'STRAFE',
+        'IF los == 1 THEN SNIPE',
+        'IF los == 1 THEN SHOOT'
+      ].join('\n')
+    },
+    {
+      id: 'term_hunter',
+      label: '端末ハンター (書き換え妨害)',
+      name: '端末ハンター',
+      code: [
+        '# 端末妨害型: ハック中の敵を優先ロックしEMPでフリーズ',
+        'TARGET_TERM',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF enemy_hacking == 1 AND dist > 180 THEN APPROACH',
+        'IF dist < 170 THEN BUILD',
+        'STRAFE',
+        'IF los == 1 THEN EMP',
+        'IF los == 1 THEN SHOTGUN'
+      ].join('\n')
+    },
+    {
+      id: 'fortress',
+      label: '鉄壁要塞 (耐久＆カウンター)',
+      name: '鉄壁要塞',
+      code: [
+        '# 耐久カウンター型: 壁と回避で耐えつつ近接迎撃',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 95 THEN DASH',
+        'IF dist < 230 OR hp < 60 THEN BUILD',
+        'IF dist < 160 THEN RETREAT',
+        'STRAFE',
+        'IF dist < 240 AND los == 1 THEN EMP',
+        'IF los == 1 THEN SHOOT'
+      ].join('\n')
+    },
+    {
+      id: 'emp_assassin',
+      label: 'EMPアサシン (停止→拡散コンボ)',
+      name: 'EMPアサシン',
+      code: [
+        '# 暗殺型: 距離を詰めてEMPで止め、拡散弾を叩き込む',
+        'TARGET_NEAR',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 75 THEN DASH',
+        'IF dist > 140 THEN APPROACH',
+        'STRAFE',
+        'IF dist < 270 AND los == 1 THEN EMP',
+        'IF dist < 210 AND los == 1 THEN SHOTGUN'
+      ].join('\n')
+    },
+    {
+      id: 'kiter',
+      label: '引き撃ちカイト (徹底距離管理)',
+      name: '引き撃ちカイト',
+      code: [
+        '# 引き撃ち特化: 近づかれたら即後退＆回避で削り続ける',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 100 THEN DASH',
+        'IF dist < 290 THEN RETREAT',
+        'IF dist < 190 THEN BUILD',
+        'STRAFE',
+        'IF los == 1 THEN SHOOT',
+        'IF los == 1 AND dist > 240 THEN SNIPE'
+      ].join('\n')
+    },
+    {
+      id: 'survivor',
+      label: 'ストーム生存型 (安全地帯キープ)',
+      name: 'ストーム生存',
+      code: [
+        '# 生存特化: 常に安全地帯を陣取り宝箱回収と壁で耐える',
+        'IF in_storm == 1 OR alive_count > 4 THEN GO_SAFE',
+        'IF chest_dist < 320 AND in_storm == 0 THEN LOOT',
+        'IF bullet_dist < 95 THEN DASH',
+        'IF dist < 220 THEN BUILD',
+        'IF dist < 180 THEN RETREAT',
+        'STRAFE',
+        'IF los == 1 THEN SHOOT'
+      ].join('\n')
+    },
+    {
+      id: 'berserker',
+      label: 'バーサーカー (超攻撃突撃)',
+      name: 'バーサーカー',
+      code: [
+        '# 超攻撃型: 遮蔽を気にせず最寄り敵へ突っ込み連射',
+        'TARGET_NEAR',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF dist > 110 THEN APPROACH',
+        'STRAFE',
+        'IF dist < 210 AND los == 1 THEN SHOTGUN',
+        'IF los == 1 THEN EMP',
+        'IF los == 1 THEN SHOOT'
+      ].join('\n')
+    },
+    {
+      id: 'wall_sniper',
+      label: '壁貫通スナイプ (要塞狙撃)',
+      name: '壁貫通スナイプ',
+      code: [
+        '# 建築壁を盾にしながらSNIPEで貫通狙撃する戦術',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 85 THEN DASH',
+        'IF dist < 340 THEN BUILD',
+        'IF dist < 210 THEN RETREAT',
+        'STRAFE',
+        'SNIPE',
+        'IF los == 1 THEN SHOOT'
+      ].join('\n')
+    },
+    {
+      id: 'endgame_clutch',
+      label: '終盤クラッチ (少人数決戦)',
+      name: '終盤クラッチ',
+      code: [
+        '# 終盤特化: 残りが減ったら低HPを狙いEMPとSNIPEで決着',
+        'TARGET_LOW_HP',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 90 THEN DASH',
+        'IF alive_count <= 4 AND dist > 220 THEN APPROACH',
+        'STRAFE',
+        'IF dist < 280 AND los == 1 THEN EMP',
+        'IF los == 1 THEN SNIPE'
+      ].join('\n')
+    },
+    {
+      id: 'evade_dance',
+      label: '回避ダンス (高機動かく乱)',
+      name: '回避ダンス',
+      code: [
+        '# 高機動型: 弾を見たら即DASH、横移動と後退で被弾を極限まで減らす',
+        'IF in_storm == 1 THEN GO_SAFE',
+        'IF bullet_dist < 115 THEN DASH',
+        'IF dist < 200 THEN RETREAT',
+        'IF dist > 400 AND in_storm == 0 THEN APPROACH',
+        'STRAFE',
+        'IF dist < 170 THEN BUILD',
+        'IF los == 1 THEN SHOOT'
       ].join('\n')
     }
+  ];
+
+  function getPresetById(id) {
+    return TACTICAL_PRESETS.find((p) => p.id === id) || TACTICAL_PRESETS[0];
+  }
+
+  // Diverse Bot Archetypes — Each Bot carries 3 Cartridges [Main, Defensive/Close, Alt/Utility]
+  const BOT_ARCHETYPES = [
+    { role: '突撃型 (RUSHER)',         slots: ['berserker', 'fortress', 'looter'] },
+    { role: '遠距離狙撃型 (SNIPER)',   slots: ['sniper', 'kiter', 'wall_sniper'] },
+    { role: '宝箱漁り優先型 (LOOTER)', slots: ['looter', 'emp_assassin', 'endgame_clutch'] },
+    { role: '端末ハック狙い型 (HACKER)', slots: ['term_hunter', 'hacker', 'fortress'] },
+    { role: '低HPハイエナ型 (HYENA)',  slots: ['hyena', 'evade_dance', 'assault'] }
   ];
 
   // =========================================================================
@@ -1529,111 +1940,140 @@
 
         if (type === 'shoot') {
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(640, now);
-          osc.frequency.exponentialRampToValueAtTime(160, now + 0.08);
-          gain.gain.setValueAtTime(0.07, now);
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.07);
+          gain.gain.setValueAtTime(0.055, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.09);
+          osc.start(now); osc.stop(now + 0.085);
+        } else if (type === 'shotgun') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'snipe') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1150, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'emp') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.18);
+          gain.gain.setValueAtTime(0.065, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.start(now); osc.stop(now + 0.2);
+        } else if (type === 'loot') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.setValueAtTime(780, now + 0.06);
+          osc.frequency.setValueAtTime(1040, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
         } else if (type === 'build') {
           osc.type = 'square';
           osc.frequency.setValueAtTime(190, now);
-          osc.frequency.setValueAtTime(260, now + 0.05);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-          osc.start(now);
-          osc.stop(now + 0.14);
+          osc.frequency.setValueAtTime(250, now + 0.05);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.13);
         } else if (type === 'dash') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(280, now);
-          osc.frequency.exponentialRampToValueAtTime(720, now + 0.1);
-          gain.gain.setValueAtTime(0.055, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          osc.start(now);
-          osc.stop(now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(700, now + 0.09);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.11);
         } else if (type === 'hit') {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(140, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-          osc.start(now);
-          osc.stop(now + 0.11);
+          osc.frequency.setValueAtTime(135, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.1);
         } else if (type === 'compile_start') {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(420, now);
           osc.frequency.linearRampToValueAtTime(660, now + 0.15);
-          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.setValueAtTime(0.075, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.start(now);
-          osc.stop(now + 0.17);
+          osc.start(now); osc.stop(now + 0.17);
         } else if (type === 'compile_done') {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(523.25, now);
           osc.frequency.setValueAtTime(659.25, now + 0.08);
           osc.frequency.setValueAtTime(783.99, now + 0.16);
-          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.setValueAtTime(0.085, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now);
-          osc.stop(now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
         } else if (type === 'error') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(170, now);
           osc.frequency.setValueAtTime(125, now + 0.09);
-          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.setValueAtTime(0.085, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-          osc.start(now);
-          osc.stop(now + 0.21);
+          osc.start(now); osc.stop(now + 0.21);
         } else if (type === 'switch') {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(580, now);
           gain.gain.setValueAtTime(0.05, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-          osc.start(now);
-          osc.stop(now + 0.06);
+          osc.start(now); osc.stop(now + 0.06);
         }
       } catch (_) {}
     }
   };
 
   // =========================================================================
-  // Unified Intermediate Representation (IR) Compilers & Converters
-  // (Zero eval / Zero new Function)
+  // Unified IR Compiler & 3-Mode Converter (AND / OR Compound Conditions)
+  // Zero eval() / Zero new Function()
   // =========================================================================
-  function compileDSL(sourceText) {
-    const rawLines = String(sourceText || '').split(/\r?\n/);
-    const instructions = [];
+  function parseSingleCond(str) {
+    const m = str.trim().match(/^([a-zA-Z_]+)\s*(<=|>=|==|!=|<|>)\s*(-?\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    const varName = m[1].toLowerCase();
+    const op = m[2];
+    const value = parseFloat(m[3]);
+    if (!VALID_VARS.has(varName) || !VALID_OPS.has(op) || Number.isNaN(value)) return null;
+    return { varName, op, value };
+  }
 
-    for (let i = 0; i < rawLines.length; i++) {
-      const lineNum = i + 1;
-      const trimmed = rawLines[i].trim();
-      if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) {
-        continue;
-      }
-
-      if (/^IF\b/i.test(trimmed)) {
-        const match = trimmed.match(/^IF\s+([a-zA-Z_]+)\s*(<=|>=|==|!=|<|>)\s*(-?\d+(?:\.\d+)?)\s+THEN\s+([a-zA-Z_]+)$/i);
-        if (!match) {
-          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
-        }
-        const varName = match[1].toLowerCase();
-        const op = match[2];
-        const value = parseFloat(match[3]);
-        const cmd = match[4].toUpperCase();
-        if (!VALID_VARS.has(varName) || !VALID_OPS.has(op) || Number.isNaN(value) || !VALID_CMDS.has(cmd)) {
-          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
-        }
-        instructions.push({ type: 'IF', line: lineNum, varName, op, value, cmd });
-      } else {
-        const cmd = trimmed.toUpperCase();
-        if (!VALID_CMDS.has(cmd)) {
-          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
-        }
-        instructions.push({ type: 'CMD', line: lineNum, cmd });
-      }
+  function parseDSLConditionExpr(expr) {
+    const parts = expr.trim().split(/\s+(AND|OR)\s+/i);
+    if (parts.length === 1) {
+      const c1 = parseSingleCond(parts[0]);
+      if (!c1) return null;
+      return { cond1: c1, logic: null, cond2: null };
     }
+    if (parts.length === 3) {
+      const c1 = parseSingleCond(parts[0]);
+      const logic = parts[1].toUpperCase();
+      const c2 = parseSingleCond(parts[2]);
+      if (!c1 || !c2 || (logic !== 'AND' && logic !== 'OR')) return null;
+      return { cond1: c1, logic, cond2: c2 };
+    }
+    return null;
+  }
 
-    return { ok: true, errorLine: null, errorMessage: null, instructions };
+  function parseScriptConditionExpr(expr) {
+    const parts = expr.trim().split(/\s*(&&|\|\|)\s*/);
+    if (parts.length === 1) {
+      const c1 = parseSingleCond(parts[0]);
+      if (!c1) return null;
+      return { cond1: c1, logic: null, cond2: null };
+    }
+    if (parts.length === 3) {
+      const c1 = parseSingleCond(parts[0]);
+      const logic = parts[1] === '&&' ? 'AND' : (parts[1] === '||' ? 'OR' : null);
+      const c2 = parseSingleCond(parts[2]);
+      if (!c1 || !c2 || !logic) return null;
+      return { cond1: c1, logic, cond2: c2 };
+    }
+    return null;
   }
 
   function parseScriptActionCall(stmt) {
@@ -1643,37 +2083,71 @@
     return VALID_CMDS.has(cmd) ? cmd : null;
   }
 
-  function parseScriptCondition(condStr) {
-    const m = condStr.trim().match(/^([a-zA-Z_]+)\s*(<=|>=|==|!=|<|>)\s*(-?\d+(?:\.\d+)?)$/);
-    if (!m) return null;
-    const varName = m[1].toLowerCase();
-    const op = m[2];
-    const value = parseFloat(m[3]);
-    if (!VALID_VARS.has(varName) || !VALID_OPS.has(op) || Number.isNaN(value)) return null;
-    return { varName, op, value };
+  function calcTotalCost(instructions) {
+    let sum = 0;
+    for (let i = 0; i < instructions.length; i++) {
+      sum += CMD_COST[instructions[i].cmd] || 1;
+    }
+    return sum;
+  }
+
+  function compileDSL(sourceText) {
+    const rawLines = String(sourceText || '').split(/\r?\n/);
+    const instructions = [];
+
+    for (let i = 0; i < rawLines.length; i++) {
+      const lineNum = i + 1;
+      const trimmed = rawLines[i].trim();
+      if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('//')) continue;
+
+      if (/^IF\b/i.test(trimmed)) {
+        const m = trimmed.match(/^IF\s+(.+?)\s+THEN\s+([a-zA-Z_]+)$/i);
+        if (!m) {
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
+        }
+        const parsedCond = parseDSLConditionExpr(m[1]);
+        const cmd = m[2].toUpperCase();
+        if (!parsedCond || !VALID_CMDS.has(cmd)) {
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
+        }
+        instructions.push({
+          type: 'IF',
+          line: lineNum,
+          cond1: parsedCond.cond1,
+          logic: parsedCond.logic,
+          cond2: parsedCond.cond2,
+          cmd
+        });
+      } else {
+        const cmd = trimmed.toUpperCase();
+        if (!VALID_CMDS.has(cmd)) {
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
+        }
+        instructions.push({ type: 'CMD', line: lineNum, cmd });
+      }
+    }
+
+    return { ok: true, errorLine: null, errorMessage: null, instructions, totalCost: calcTotalCost(instructions) };
   }
 
   function compileScript(sourceText) {
     const rawLines = String(sourceText || '').split(/\r?\n/);
     const instructions = [];
-    let activeBlockCond = null; // { varName, op, value, openLine }
+    let activeBlockCond = null;
 
     for (let i = 0; i < rawLines.length; i++) {
       const lineNum = i + 1;
-      // Strip inline // or # comments
       let line = rawLines[i].replace(/\/\/.*$/, '').replace(/#.*$/, '').trim();
       if (!line) continue;
 
-      // Closing brace for multi-line if block
       if (line === '}') {
         if (!activeBlockCond) {
-          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
         }
         activeBlockCond = null;
         continue;
       }
 
-      // Inside a multi-line if (...) { ... } block
       if (activeBlockCond) {
         let closesAfter = false;
         if (line.endsWith('}')) {
@@ -1683,14 +2157,14 @@
         if (line) {
           const cmd = parseScriptActionCall(line);
           if (!cmd) {
-            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
           }
           instructions.push({
             type: 'IF',
             line: lineNum,
-            varName: activeBlockCond.varName,
-            op: activeBlockCond.op,
-            value: activeBlockCond.value,
+            cond1: activeBlockCond.cond1,
+            logic: activeBlockCond.logic,
+            cond2: activeBlockCond.cond2,
             cmd
           });
         }
@@ -1698,93 +2172,103 @@
         continue;
       }
 
-      // Check if (...) statement
       if (/^if\b/i.test(line)) {
-        // Pattern A: Single-line with braces: if (cond) { cmd(); }
         const braceSingle = line.match(/^if\s*\(([^)]+)\)\s*\{\s*([^}]+?)\s*\}\s*;?$/i);
         if (braceSingle) {
-          const cond = parseScriptCondition(braceSingle[1]);
-          if (!cond) {
-            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          const parsedCond = parseScriptConditionExpr(braceSingle[1]);
+          if (!parsedCond) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
           }
-          // Support one or multiple semicolon-separated calls inside { ... }
           const subCalls = braceSingle[2].split(';').map((s) => s.trim()).filter(Boolean);
           if (subCalls.length === 0) {
-            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
           }
           for (let k = 0; k < subCalls.length; k++) {
             const cmd = parseScriptActionCall(subCalls[k]);
             if (!cmd) {
-              return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+              return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
             }
-            instructions.push({ type: 'IF', line: lineNum, varName: cond.varName, op: cond.op, value: cond.value, cmd });
+            instructions.push({
+              type: 'IF',
+              line: lineNum,
+              cond1: parsedCond.cond1,
+              logic: parsedCond.logic,
+              cond2: parsedCond.cond2,
+              cmd
+            });
           }
           continue;
         }
 
-        // Pattern B: Multi-line block opening: if (cond) {
         const braceOpen = line.match(/^if\s*\(([^)]+)\)\s*\{$/i);
         if (braceOpen) {
-          const cond = parseScriptCondition(braceOpen[1]);
-          if (!cond) {
-            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          const parsedCond = parseScriptConditionExpr(braceOpen[1]);
+          if (!parsedCond) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
           }
-          activeBlockCond = { ...cond, openLine: lineNum };
+          activeBlockCond = { ...parsedCond, openLine: lineNum };
           continue;
         }
 
-        // Pattern C: Single-line without braces: if (cond) cmd();
         const noBrace = line.match(/^if\s*\(([^)]+)\)\s+(.+)$/i);
         if (noBrace) {
-          const cond = parseScriptCondition(noBrace[1]);
+          const parsedCond = parseScriptConditionExpr(noBrace[1]);
           const cmd = parseScriptActionCall(noBrace[2]);
-          if (!cond || !cmd) {
-            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+          if (!parsedCond || !cmd) {
+            return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
           }
-          instructions.push({ type: 'IF', line: lineNum, varName: cond.varName, op: cond.op, value: cond.value, cmd });
+          instructions.push({
+            type: 'IF',
+            line: lineNum,
+            cond1: parsedCond.cond1,
+            logic: parsedCond.logic,
+            cond2: parsedCond.cond2,
+            cmd
+          });
           continue;
         }
 
-        return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+        return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
       }
 
-      // Standalone function call: shoot();
       const cmd = parseScriptActionCall(line);
       if (!cmd) {
-        return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [] };
+        return { ok: false, errorLine: lineNum, errorMessage: `SYNTAX ERROR (Line ${lineNum})`, instructions: [], totalCost: 0 };
       }
       instructions.push({ type: 'CMD', line: lineNum, cmd });
     }
 
     if (activeBlockCond) {
-      return {
-        ok: false,
-        errorLine: activeBlockCond.openLine,
-        errorMessage: `SYNTAX ERROR (Line ${activeBlockCond.openLine})`,
-        instructions: []
-      };
+      return { ok: false, errorLine: activeBlockCond.openLine, errorMessage: `SYNTAX ERROR (Line ${activeBlockCond.openLine})`, instructions: [], totalCost: 0 };
     }
 
-    return { ok: true, errorLine: null, errorMessage: null, instructions };
+    return { ok: true, errorLine: null, errorMessage: null, instructions, totalCost: calcTotalCost(instructions) };
   }
 
   function compileBlocks(blocks) {
-    const list = Array.isArray(blocks) ? blocks.slice(0, MAX_CPU_LINES) : [];
+    const list = Array.isArray(blocks) ? blocks.slice(0, MAX_BLOCKS) : [];
     const instructions = [];
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
       const cmd = VALID_CMDS.has(b.cmd) ? b.cmd : 'SHOOT';
       if (b.kind === 'IF') {
-        const varName = VALID_VARS.has(b.varName) ? b.varName : 'dist';
-        const op = VALID_OPS.has(b.op) ? b.op : '<';
-        const num = Number(b.value);
-        const value = Number.isFinite(num) ? num : 0;
-        instructions.push({ type: 'IF', line: i + 1, varName, op, value, cmd });
+        const c1 = {
+          varName: VALID_VARS.has(b.varName) ? b.varName : 'dist',
+          op: VALID_OPS.has(b.op) ? b.op : '<',
+          value: Number.isFinite(Number(b.value)) ? Number(b.value) : 0
+        };
+        const logic = (b.logic === 'AND' || b.logic === 'OR') ? b.logic : null;
+        const c2 = logic ? {
+          varName: VALID_VARS.has(b.varName2) ? b.varName2 : 'los',
+          op: VALID_OPS.has(b.op2) ? b.op2 : '==',
+          value: Number.isFinite(Number(b.value2)) ? Number(b.value2) : 1
+        } : null;
+        instructions.push({ type: 'IF', line: i + 1, cond1: c1, logic, cond2: c2, cmd });
       } else {
         instructions.push({ type: 'CMD', line: i + 1, cmd });
       }
     }
-    return { ok: true, errorLine: null, errorMessage: null, instructions };
+    return { ok: true, errorLine: null, errorMessage: null, instructions, totalCost: calcTotalCost(instructions) };
   }
 
   function compileProgram(mode, code, blocks) {
@@ -1796,7 +2280,12 @@
   function irToDSL(instructions) {
     return instructions.map((inst) => {
       if (inst.type === 'IF') {
-        return `IF ${inst.varName} ${inst.op} ${inst.value} THEN ${inst.cmd}`;
+        const c1 = `${inst.cond1.varName} ${inst.cond1.op} ${inst.cond1.value}`;
+        if (inst.logic && inst.cond2) {
+          const c2 = `${inst.cond2.varName} ${inst.cond2.op} ${inst.cond2.value}`;
+          return `IF ${c1} ${inst.logic} ${c2} THEN ${inst.cmd}`;
+        }
+        return `IF ${c1} THEN ${inst.cmd}`;
       }
       return inst.cmd;
     }).join('\n');
@@ -1806,20 +2295,30 @@
     return instructions.map((inst) => {
       const fn = inst.cmd.toLowerCase();
       if (inst.type === 'IF') {
-        return `if (${inst.varName} ${inst.op} ${inst.value}) { ${fn}(); }`;
+        const c1 = `${inst.cond1.varName} ${inst.cond1.op} ${inst.cond1.value}`;
+        if (inst.logic && inst.cond2) {
+          const opSym = inst.logic === 'AND' ? '&&' : '||';
+          const c2 = `${inst.cond2.varName} ${inst.cond2.op} ${inst.cond2.value}`;
+          return `if (${c1} ${opSym} ${c2}) { ${fn}(); }`;
+        }
+        return `if (${c1}) { ${fn}(); }`;
       }
       return `${fn}();`;
     }).join('\n');
   }
 
   function irToBlocks(instructions) {
-    return instructions.slice(0, MAX_CPU_LINES).map((inst) => {
+    return instructions.slice(0, MAX_BLOCKS).map((inst) => {
       if (inst.type === 'IF') {
         return {
           kind: 'IF',
-          varName: inst.varName,
-          op: inst.op,
-          value: inst.value,
+          varName: inst.cond1.varName,
+          op: inst.cond1.op,
+          value: inst.cond1.value,
+          logic: inst.logic || '',
+          varName2: inst.cond2 ? inst.cond2.varName : 'los',
+          op2: inst.cond2 ? inst.cond2.op : '==',
+          value2: inst.cond2 ? inst.cond2.value : 1,
           cmd: inst.cmd
         };
       }
@@ -1828,6 +2327,10 @@
         varName: 'dist',
         op: '<',
         value: 200,
+        logic: '',
+        varName2: 'los',
+        op2: '==',
+        value2: 1,
         cmd: inst.cmd
       };
     });
@@ -1843,8 +2346,10 @@
     return { mode, code, blocks, compiled };
   }
 
-  function evaluateCondition(lhs, op, rhs) {
-    switch (op) {
+  function evalSingleCond(vars, cond) {
+    const lhs = vars[cond.varName];
+    const rhs = cond.value;
+    switch (cond.op) {
       case '<': return lhs < rhs;
       case '>': return lhs > rhs;
       case '<=': return lhs <= rhs;
@@ -1855,24 +2360,30 @@
     }
   }
 
+  function evalInstructionCond(vars, inst) {
+    const r1 = evalSingleCond(vars, inst.cond1);
+    if (!inst.logic || !inst.cond2) return r1;
+    const r2 = evalSingleCond(vars, inst.cond2);
+    return inst.logic === 'AND' ? (r1 && r2) : (r1 || r2);
+  }
+
   function getRefHTML(mode) {
     if (mode === 'script') {
-      return `JS風スクリプト: <code>if (bullet_dist &lt; 90) { dash(); }</code> ／ <code>if (dist &lt; 200) shoot();</code> ／ <code>strafe();</code><br>` +
-             `変数: <code>dist</code> <code>hp</code> <code>enemy_hp</code> <code>ammo</code> <code>term_dist</code> <code>bullet_dist</code> ／ 関数: <code>shoot()</code> <code>build()</code> <code>dash()</code> <code>approach()</code> <code>strafe()</code> <code>retreat()</code> <code>go_term()</code> <code>orbit_term()</code>`;
+      return `JS風: <code>if (dist &lt; 200 &amp;&amp; los == 1) { shotgun(); }</code> ／ <code>if (in_storm == 1 || hp &lt; 30) go_safe();</code><br>` +
+             `コスト(上限12): 移動・ターゲット系<code>(1)</code> / <code>shoot build dash (2)</code> / <code>shotgun snipe emp (3)</code>`;
     }
     if (mode === 'block') {
-      return `ブロックモード: クリック操作だけで安全にAIを構築（構文エラーなし・最大8ブロック）。他モードへ自動変換も可能。`;
+      return `ブロックモード: <code>AND / OR</code> 複合条件もプルダウンで安全構築（構文エラーなし・CPU上限12コスト）。他モードへ自動変換可能。`;
     }
-    return `DSL文法: <code>IF [変数] [&lt; &gt; &lt;= &gt;= == !=] [数値] THEN [命令]</code> または <code>[命令]</code><br>` +
-           `変数: <code>dist</code> <code>hp</code> <code>enemy_hp</code> <code>ammo</code> <code>term_dist</code> <code>bullet_dist</code> ／ 命令: <code>SHOOT</code> <code>BUILD</code> <code>DASH</code> <code>APPROACH</code> <code>STRAFE</code> <code>RETREAT</code> <code>GO_TERM</code> <code>ORBIT_TERM</code>`;
+    return `DSL: <code>IF dist &lt; 200 AND los == 1 THEN SHOTGUN</code> ／ <code>IF in_storm == 1 OR hp &lt; 30 THEN GO_SAFE</code><br>` +
+           `変数: <code>dist hp enemy_hp ammo term_dist bullet_dist los in_storm chest_dist alive_count enemy_hacking</code> ｜ 上限12コスト`;
   }
 
   // =========================================================================
-  // Reusable Block Builder Renderer
+  // Reusable Block Builder Renderer (with AND / OR Compound Conditions)
   // =========================================================================
   function renderBlockEditor(containerEl, blocks, onChange) {
     containerEl.innerHTML = '';
-
     const listEl = document.createElement('div');
     listEl.className = 'block-list';
 
@@ -1897,46 +2408,71 @@
         row.appendChild(tagSpan);
 
         if (blk.kind === 'IF') {
-          const varSel = document.createElement('select');
-          varSel.className = 'block-select';
-          VAR_OPTIONS.forEach((opt) => {
+          const buildCondControls = (vKey, oKey, nKey) => {
+            const varSel = document.createElement('select');
+            varSel.className = 'block-select';
+            VAR_OPTIONS.forEach((opt) => {
+              const o = document.createElement('option');
+              o.value = opt.value;
+              o.textContent = opt.label;
+              if (opt.value === blk[vKey]) o.selected = true;
+              varSel.appendChild(o);
+            });
+            varSel.addEventListener('change', () => { blk[vKey] = varSel.value; onChange(); });
+            row.appendChild(varSel);
+
+            const opSel = document.createElement('select');
+            opSel.className = 'block-select';
+            OP_OPTIONS.forEach((op) => {
+              const o = document.createElement('option');
+              o.value = op;
+              o.textContent = op;
+              if (op === blk[oKey]) o.selected = true;
+              opSel.appendChild(o);
+            });
+            opSel.addEventListener('change', () => { blk[oKey] = opSel.value; onChange(); });
+            row.appendChild(opSel);
+
+            const numInp = document.createElement('input');
+            numInp.type = 'number';
+            numInp.className = 'block-num';
+            numInp.value = String(blk[nKey]);
+            numInp.addEventListener('input', () => {
+              const v = parseFloat(numInp.value);
+              blk[nKey] = Number.isFinite(v) ? v : 0;
+              onChange();
+            });
+            row.appendChild(numInp);
+          };
+
+          // Condition 1
+          buildCondControls('varName', 'op', 'value');
+
+          // Compound logic selector: なし / AND / OR
+          const logicSel = document.createElement('select');
+          logicSel.className = 'block-select block-logic';
+          [
+            { value: '', label: '単一' },
+            { value: 'AND', label: 'AND' },
+            { value: 'OR', label: 'OR' }
+          ].forEach((opt) => {
             const o = document.createElement('option');
             o.value = opt.value;
             o.textContent = opt.label;
-            if (opt.value === blk.varName) o.selected = true;
-            varSel.appendChild(o);
+            if (opt.value === (blk.logic || '')) o.selected = true;
+            logicSel.appendChild(o);
           });
-          varSel.addEventListener('change', () => {
-            blk.varName = varSel.value;
+          logicSel.addEventListener('change', () => {
+            blk.logic = logicSel.value;
             onChange();
+            renderBlockEditor(containerEl, blocks, onChange);
           });
-          row.appendChild(varSel);
+          row.appendChild(logicSel);
 
-          const opSel = document.createElement('select');
-          opSel.className = 'block-select';
-          OP_OPTIONS.forEach((op) => {
-            const o = document.createElement('option');
-            o.value = op;
-            o.textContent = op;
-            if (op === blk.op) o.selected = true;
-            opSel.appendChild(o);
-          });
-          opSel.addEventListener('change', () => {
-            blk.op = opSel.value;
-            onChange();
-          });
-          row.appendChild(opSel);
-
-          const numInp = document.createElement('input');
-          numInp.type = 'number';
-          numInp.className = 'block-num';
-          numInp.value = String(blk.value);
-          numInp.addEventListener('input', () => {
-            const v = parseFloat(numInp.value);
-            blk.value = Number.isFinite(v) ? v : 0;
-            onChange();
-          });
-          row.appendChild(numInp);
+          // Condition 2 (shown only when AND or OR is selected)
+          if (blk.logic === 'AND' || blk.logic === 'OR') {
+            buildCondControls('varName2', 'op2', 'value2');
+          }
         }
 
         const arrow = document.createElement('span');
@@ -1953,10 +2489,7 @@
           if (opt.value === blk.cmd) o.selected = true;
           cmdSel.appendChild(o);
         });
-        cmdSel.addEventListener('change', () => {
-          blk.cmd = cmdSel.value;
-          onChange();
-        });
+        cmdSel.addEventListener('change', () => { blk.cmd = cmdSel.value; onChange(); });
         row.appendChild(cmdSel);
 
         const actions = document.createElement('div');
@@ -2012,18 +2545,27 @@
 
     const addBar = document.createElement('div');
     addBar.className = 'block-add-bar';
-
-    const canAdd = blocks.length < MAX_CPU_LINES;
+    const canAdd = blocks.length < MAX_BLOCKS;
 
     const addIfBtn = document.createElement('button');
     addIfBtn.type = 'button';
     addIfBtn.className = 'btn';
     addIfBtn.style.fontSize = '11px';
-    addIfBtn.textContent = `+ IFブロック追加 (${blocks.length}/${MAX_CPU_LINES})`;
+    addIfBtn.textContent = `+ IFブロック追加 (${blocks.length}/${MAX_BLOCKS})`;
     addIfBtn.disabled = !canAdd;
     addIfBtn.addEventListener('click', () => {
-      if (blocks.length >= MAX_CPU_LINES) return;
-      blocks.push({ kind: 'IF', varName: 'dist', op: '<', value: 200, cmd: 'SHOOT' });
+      if (blocks.length >= MAX_BLOCKS) return;
+      blocks.push({
+        kind: 'IF',
+        varName: 'dist',
+        op: '<',
+        value: 220,
+        logic: '',
+        varName2: 'los',
+        op2: '==',
+        value2: 1,
+        cmd: 'SHOOT'
+      });
       onChange();
       renderBlockEditor(containerEl, blocks, onChange);
     });
@@ -2036,8 +2578,18 @@
     addCmdBtn.textContent = '+ 常時アクション追加';
     addCmdBtn.disabled = !canAdd;
     addCmdBtn.addEventListener('click', () => {
-      if (blocks.length >= MAX_CPU_LINES) return;
-      blocks.push({ kind: 'CMD', varName: 'dist', op: '<', value: 200, cmd: 'STRAFE' });
+      if (blocks.length >= MAX_BLOCKS) return;
+      blocks.push({
+        kind: 'CMD',
+        varName: 'dist',
+        op: '<',
+        value: 200,
+        logic: '',
+        varName2: 'los',
+        op2: '==',
+        value2: 1,
+        cmd: 'STRAFE'
+      });
       onChange();
       renderBlockEditor(containerEl, blocks, onChange);
     });
@@ -2051,15 +2603,22 @@
   // =========================================================================
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
+  const miniCanvas = document.getElementById('minimap-canvas');
+  const miniCtx = miniCanvas.getContext('2d');
   const stageWrap = document.getElementById('stage-wrap');
 
   const ui = {
-    aliveBotsCount: document.getElementById('alive-bots-count'),
+    aliveCountText: document.getElementById('alive-count-text'),
+    stormStatusText: document.getElementById('storm-status-text'),
     btnLobby: document.getElementById('btn-lobby'),
     btnSound: document.getElementById('btn-sound'),
     btnDebugToggle: document.getElementById('btn-debug-toggle'),
     btnDebugClose: document.getElementById('btn-debug-close'),
     debugPanel: document.getElementById('debug-panel'),
+    spectateBanner: document.getElementById('spectate-banner'),
+    spectateText: document.getElementById('spectate-text'),
+    btnSpectateNext: document.getElementById('btn-spectate-next'),
+    btnSpectateLobby: document.getElementById('btn-spectate-lobby'),
     syntaxBanner: document.getElementById('syntax-error-banner'),
     buildBanner: document.getElementById('build-status-banner'),
     buildStatusText: document.getElementById('build-status-text'),
@@ -2068,21 +2627,28 @@
     toastContainer: document.getElementById('toast-container'),
     touchEditBtn: document.getElementById('touch-edit-btn'),
 
-    // Lobby UI
+    // Lobby
     lobbyOverlay: document.getElementById('lobby-overlay'),
     lobbyTabs: document.getElementById('lobby-tabs'),
+    lobbyNameInput: document.getElementById('lobby-name-input'),
+    lobbyPresetSelect: document.getElementById('lobby-preset-select'),
+    btnLobbyLoadPreset: document.getElementById('btn-lobby-load-preset'),
     lobbyModeTabs: document.getElementById('lobby-mode-tabs'),
     lobbyRef: document.getElementById('lobby-ref'),
     lobbyValidation: document.getElementById('lobby-validation'),
     lobbyTextarea: document.getElementById('lobby-textarea'),
     lobbyBlockEditor: document.getElementById('lobby-block-editor'),
     lobbyBotCount: document.getElementById('lobby-bot-count'),
+    lobbyBotDiff: document.getElementById('lobby-bot-diff'),
     btnLobbyResetSlot: document.getElementById('btn-lobby-reset-slot'),
     btnLobbyStart: document.getElementById('btn-lobby-start'),
 
-    // Terminal UI
+    // Terminal
     terminalOverlay: document.getElementById('terminal-overlay'),
     terminalTabs: document.getElementById('terminal-tabs'),
+    termNameInput: document.getElementById('term-name-input'),
+    termPresetSelect: document.getElementById('term-preset-select'),
+    btnTermLoadPreset: document.getElementById('btn-term-load-preset'),
     termModeTabs: document.getElementById('term-mode-tabs'),
     termValidation: document.getElementById('term-validation'),
     termRef: document.getElementById('term-ref'),
@@ -2091,13 +2657,17 @@
     btnTermCancel: document.getElementById('btn-term-cancel'),
     btnTermCompile: document.getElementById('btn-term-compile'),
 
-    // Debug Bot UI
+    // Debug
     btnPause: document.getElementById('btn-pause'),
     btnHeal: document.getElementById('btn-heal'),
     btnRespawn: document.getElementById('btn-respawn'),
-    botSelector: document.getElementById('bot-selector'),
+    botSelectDropdown: document.getElementById('bot-select-dropdown'),
     botMetaRole: document.getElementById('bot-meta-role'),
     botMetaStatus: document.getElementById('bot-meta-status'),
+    botCartTabs: document.getElementById('bot-cart-tabs'),
+    botCartNameInput: document.getElementById('bot-cart-name-input'),
+    botPresetSelect: document.getElementById('bot-preset-select'),
+    btnBotLoadPreset: document.getElementById('btn-bot-load-preset'),
     botModeTabs: document.getElementById('bot-mode-tabs'),
     botCodeEditor: document.getElementById('bot-code-editor'),
     botBlockEditor: document.getElementById('bot-block-editor'),
@@ -2112,59 +2682,75 @@
     hpFill: document.getElementById('hp-fill'),
     ammoFill: document.getElementById('ammo-fill'),
     cpuFill: document.getElementById('cpu-fill'),
+    modSg: document.getElementById('mod-sg'),
+    modSn: document.getElementById('mod-sn'),
+    modEmp: document.getElementById('mod-emp'),
     cartridgeBar: document.getElementById('cartridge-bar'),
     resultOverlay: document.getElementById('result-overlay'),
     resultTitle: document.getElementById('result-title'),
     resultSub: document.getElementById('result-sub'),
+    btnResultSpectate: document.getElementById('btn-result-spectate'),
     btnResultLobby: document.getElementById('btn-result-lobby'),
     btnPlayAgain: document.getElementById('btn-play-again')
   };
 
   const state = {
     phase: 'lobby', // 'lobby' | 'battle' | 'result'
+    spectating: false,
+    spectateId: null,
     lobbySlot: 0,
     paused: false,
     matchOver: false,
     time: 0,
-    scale: 1,
-    offsetX: 0,
-    offsetY: 0,
+    viewW: 1200,
+    viewH: 720,
+    camera: { x: WORLD_W / 2, y: WORLD_H / 2 },
     rafId: null,
     lastFrameTime: 0,
 
     // Match config
-    botCount: 2,
+    botCount: 5,
+    botDifficulty: 'normal',
     savedBotPrograms: [],
+
+    // Storm (Safe Zone)
+    storm: {
+      x: WORLD_W / 2,
+      y: WORLD_H / 2,
+      r: 1550,
+      startR: 1550,
+      minR: 180,
+      delay: 10.0,
+      shrinkDuration: 90.0
+    },
+    supplyDropTimer: 22.0,
 
     // Player cartridges
     cartridges: [],
     activeSlot: 0,
 
-    // Terminal editor UI draft (does not interrupt active cartridge until 3s build completes)
+    // Terminal draft
     terminalOpen: false,
     editingSlot: 0,
     activeTerminalId: null,
-    termDraft: { mode: 'dsl', code: '', blocks: [] },
-
-    // Pending 3-second build job
+    termDraft: { name: '', mode: 'dsl', code: '', blocks: [], compiled: null },
     buildJob: null,
 
-    // Debug Bot editor draft
+    // Debug Bot draft
     selectedBotIdx: 0,
-    botDraft: { mode: 'dsl', code: '', blocks: [] },
+    selectedBotSlot: 0,
+    botDraft: { name: '', mode: 'dsl', code: '', blocks: [], compiled: null },
     lastLogAt: {},
 
     // Entities
     player: null,
     bots: [],
     walls: [],
+    chests: [],
     bullets: [],
     particles: [],
     ripples: [],
-    terminals: [
-      { id: 'T1', label: 'TERM-A', x: 260, y: 200, size: 42 },
-      { id: 'T2', label: 'TERM-B', x: 880, y: 520, size: 42 }
-    ]
+    terminals: INITIAL_TERMINALS.map((t) => ({ ...t }))
   };
 
   function showToast(msg, type = 'info') {
@@ -2181,7 +2767,7 @@
 
   function pushConsoleLog(actorKey, label, text, cls = 'log-sys') {
     const now = state.time;
-    if (actorKey && state.lastLogAt[actorKey] && now - state.lastLogAt[actorKey] < 0.35) {
+    if (actorKey && state.lastLogAt[actorKey] && now - state.lastLogAt[actorKey] < 0.45) {
       return;
     }
     if (actorKey) state.lastLogAt[actorKey] = now;
@@ -2198,159 +2784,8 @@
     ui.miniConsole.scrollTop = ui.miniConsole.scrollHeight;
   }
 
-  function initCartridges() {
-    state.cartridges = PRESET_CARTRIDGES.map((p) => {
-      const prog = createProgramState(p.mode, p.code);
-      return {
-        name: p.name,
-        mode: prog.mode,
-        code: prog.code,
-        blocks: prog.blocks,
-        compiled: prog.compiled
-      };
-    });
-  }
-
-  function initSavedBotPrograms() {
-    state.savedBotPrograms = INITIAL_BOT_SPECS.map((s) => createProgramState(s.mode, s.code));
-  }
-
-  function createActor(opts) {
-    const prog = opts.program || createProgramState('dsl', '');
-    return {
-      id: opts.id,
-      name: opts.name,
-      role: opts.role || '',
-      isPlayer: !!opts.isPlayer,
-      x: opts.x,
-      y: opts.y,
-      vx: 0,
-      vy: 0,
-      radius: 18,
-      hp: opts.isPlayer ? 100 : 80,
-      maxHp: opts.isPlayer ? 100 : 80,
-      ammo: 100,
-      maxAmmo: 100,
-      alive: true,
-      speed: opts.isPlayer ? 195 : 145,
-      shootCd: 0,
-      buildCd: 0,
-      dashCd: 0,
-      dashTimer: 0,
-      dashVx: 0,
-      dashVy: 0,
-      strafeDir: Math.random() < 0.5 ? 1 : -1,
-      strafeTimer: 1.5 + Math.random() * 1.5,
-      aimAngle: 0,
-      cpuLoad: 0,
-      lastAction: '',
-      hitFlash: 0,
-      mode: prog.mode,
-      code: prog.code,
-      blocks: cloneBlocks(prog.blocks),
-      compiled: prog.compiled
-    };
-  }
-
-  function resetMatch(keepCustomCode = true, startInLobby = false) {
-    if (!keepCustomCode || state.cartridges.length === 0) {
-      initCartridges();
-    }
-    if (!keepCustomCode || state.savedBotPrograms.length === 0) {
-      initSavedBotPrograms();
-    } else {
-      state.bots.forEach((b, idx) => {
-        state.savedBotPrograms[idx] = {
-          mode: b.mode,
-          code: b.code,
-          blocks: cloneBlocks(b.blocks),
-          compiled: b.compiled
-        };
-      });
-    }
-
-    state.player = createActor({
-      id: 'player',
-      name: 'PLAYER',
-      isPlayer: true,
-      x: 160,
-      y: 360
-    });
-
-    state.bots = INITIAL_BOT_SPECS.slice(0, state.botCount).map((spec, idx) => {
-      const prog = state.savedBotPrograms[idx] || createProgramState(spec.mode, spec.code);
-      return createActor({
-        id: spec.id,
-        name: spec.name,
-        role: spec.role,
-        isPlayer: false,
-        x: spec.spawnX,
-        y: spec.spawnY,
-        program: prog
-      });
-    });
-
-    if (state.selectedBotIdx >= state.bots.length) {
-      state.selectedBotIdx = 0;
-    }
-
-    state.walls = [];
-    state.bullets = [];
-    state.particles = [];
-    state.ripples = [];
-    state.buildJob = null;
-    state.matchOver = false;
-    state.paused = false;
-    state.phase = startInLobby ? 'lobby' : 'battle';
-
-    ui.btnPause.textContent = '一時停止';
-    ui.resultOverlay.classList.remove('visible');
-    ui.buildBanner.classList.remove('visible');
-    closeTerminalEditor();
-
-    if (startInLobby) {
-      state.lobbySlot = state.activeSlot;
-      ui.lobbyOverlay.classList.add('open');
-      syncLobbyUI();
-    } else {
-      ui.lobbyOverlay.classList.remove('open');
-    }
-
-    loadBotDraftFromSelected();
-    syncBotEditorUI();
-    updateCartridgeHUD();
-    updateHUDValues();
-    pushConsoleLog(null, 'SYS', startInLobby ? 'ロビー待機中（出撃準備）' : '自律バトロワ開始！', 'log-sys');
-  }
-
   // =========================================================================
-  // Mode Conversion Helper (Shared across Lobby / Terminal / Debug Bot)
-  // =========================================================================
-  function convertEditorMode(targetObj, newMode) {
-    if (targetObj.mode === newMode) return true;
-
-    const currentCompiled = compileProgram(targetObj.mode, targetObj.code, targetObj.blocks);
-    if (!currentCompiled.ok) {
-      sfx.play('error');
-      showToast(`構文エラー (${currentCompiled.errorMessage}) があるため ${newMode.toUpperCase()} へ変換できません`, 'error');
-      return false;
-    }
-
-    const ir = currentCompiled.instructions;
-    targetObj.mode = newMode;
-    if (newMode === 'dsl') {
-      targetObj.code = irToDSL(ir);
-    } else if (newMode === 'script') {
-      targetObj.code = irToScript(ir);
-    } else if (newMode === 'block') {
-      targetObj.blocks = irToBlocks(ir);
-    }
-    targetObj.compiled = compileProgram(targetObj.mode, targetObj.code, targetObj.blocks);
-    return true;
-  }
-
-  // =========================================================================
-  // Geometry, Sensing & Battle Royale Target Selection
+  // Geometry, Collision & Line of Sight (LoS)
   // =========================================================================
   function clamp(v, min, max) {
     return v < min ? min : (v > max ? max : v);
@@ -2370,9 +2805,9 @@
     return (dx * dx + dy * dy) < (cr * cr);
   }
 
-  function resolveCircleRect(actor, wall) {
-    const closestX = clamp(actor.x, wall.x, wall.x + wall.w);
-    const closestY = clamp(actor.y, wall.y, wall.y + wall.h);
+  function resolveCircleRect(actor, rect) {
+    const closestX = clamp(actor.x, rect.x, rect.x + rect.w);
+    const closestY = clamp(actor.y, rect.y, rect.y + rect.h);
     const dx = actor.x - closestX;
     const dy = actor.y - closestY;
     const d2 = dx * dx + dy * dy;
@@ -2385,6 +2820,309 @@
     }
   }
 
+  // Slab method segment vs AABB intersection for fast Line of Sight checks
+  function segmentIntersectsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
+    let tmin = 0;
+    let tmax = 1;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+
+    if (Math.abs(dx) < 1e-6) {
+      if (x1 < rx || x1 > rx + rw) return false;
+    } else {
+      let tx1 = (rx - x1) / dx;
+      let tx2 = (rx + rw - x1) / dx;
+      if (tx1 > tx2) { const tmp = tx1; tx1 = tx2; tx2 = tmp; }
+      tmin = Math.max(tmin, tx1);
+      tmax = Math.min(tmax, tx2);
+      if (tmin > tmax) return false;
+    }
+
+    if (Math.abs(dy) < 1e-6) {
+      if (y1 < ry || y1 > ry + rh) return false;
+    } else {
+      let ty1 = (ry - y1) / dy;
+      let ty2 = (ry + rh - y1) / dy;
+      if (ty1 > ty2) { const tmp = ty1; ty1 = ty2; ty2 = tmp; }
+      tmin = Math.max(tmin, ty1);
+      tmax = Math.min(tmax, ty2);
+      if (tmin > tmax) return false;
+    }
+
+    return true;
+  }
+
+  function hasLineOfSight(ax, ay, bx, by) {
+    for (let i = 0; i < STATIC_OBSTACLES.length; i++) {
+      const o = STATIC_OBSTACLES[i];
+      if (segmentIntersectsRect(ax, ay, bx, by, o.x, o.y, o.w, o.h)) return false;
+    }
+    for (let i = 0; i < state.walls.length; i++) {
+      const w = state.walls[i];
+      if (segmentIntersectsRect(ax, ay, bx, by, w.x, w.y, w.w, w.h)) return false;
+    }
+    return true;
+  }
+
+  function isPointClearOfObstacles(x, y, pad = 28) {
+    if (x < pad + 30 || x > WORLD_W - pad - 30 || y < pad + 30 || y > WORLD_H - pad - 30) return false;
+    for (let i = 0; i < STATIC_OBSTACLES.length; i++) {
+      const o = STATIC_OBSTACLES[i];
+      if (circleRectCollide(x, y, pad, o.x, o.y, o.w, o.h)) return false;
+    }
+    return true;
+  }
+
+  function pickScatteredSpawns(count) {
+    const pts = [];
+    const minSpacing = Math.max(220, Math.min(440, 1400 / Math.sqrt(count)));
+    for (let i = 0; i < count; i++) {
+      let best = null;
+      let bestMinD = -1;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const x = 140 + Math.random() * (WORLD_W - 280);
+        const y = 140 + Math.random() * (WORLD_H - 280);
+        if (!isPointClearOfObstacles(x, y, 36)) continue;
+        let minD = Infinity;
+        for (let j = 0; j < pts.length; j++) {
+          const d = Math.hypot(x - pts[j].x, y - pts[j].y);
+          if (d < minD) minD = d;
+        }
+        if (minD >= minSpacing) {
+          best = { x, y };
+          break;
+        }
+        if (minD > bestMinD) {
+          bestMinD = minD;
+          best = { x, y };
+        }
+      }
+      pts.push(best || { x: 200 + (i * 130) % (WORLD_W - 400), y: 200 + (i * 190) % (WORLD_H - 400) });
+    }
+    return pts;
+  }
+
+  function spawnChests(count, insideStormOnly = false) {
+    const modules = ['SHOTGUN', 'SNIPE', 'EMP', 'MEDKIT'];
+    for (let i = 0; i < count; i++) {
+      for (let attempt = 0; attempt < 35; attempt++) {
+        let x, y;
+        if (insideStormOnly) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = Math.random() * Math.max(80, state.storm.r - 60);
+          x = clamp(state.storm.x + Math.cos(ang) * rad, 100, WORLD_W - 100);
+          y = clamp(state.storm.y + Math.sin(ang) * rad, 100, WORLD_H - 100);
+        } else {
+          x = 120 + Math.random() * (WORLD_W - 240);
+          y = 120 + Math.random() * (WORLD_H - 240);
+        }
+        if (!isPointClearOfObstacles(x, y, 26)) continue;
+        // Avoid spawning directly on top of a terminal
+        let tooClose = false;
+        for (let t = 0; t < state.terminals.length; t++) {
+          if (Math.hypot(x - state.terminals[t].x, y - state.terminals[t].y) < 75) {
+            tooClose = true; break;
+          }
+        }
+        if (tooClose) continue;
+        state.chests.push({
+          x,
+          y,
+          size: 24,
+          opened: false,
+          loot: modules[Math.floor(Math.random() * modules.length)]
+        });
+        break;
+      }
+    }
+  }
+
+  // =========================================================================
+  // Initialization & Match Reset
+  // =========================================================================
+  function initCartridges() {
+    state.cartridges = PRESET_CARTRIDGES.map((p) => {
+      const prog = createProgramState(p.mode, p.code);
+      return { name: p.name, mode: prog.mode, code: prog.code, blocks: prog.blocks, compiled: prog.compiled };
+    });
+  }
+
+  function cloneCartridgeList(list) {
+    return list.map((c) => ({
+      name: c.name,
+      mode: c.mode,
+      code: c.code,
+      blocks: cloneBlocks(c.blocks),
+      compiled: c.compiled
+    }));
+  }
+
+  function ensureSavedBotPrograms(count) {
+    while (state.savedBotPrograms.length < count) {
+      const idx = state.savedBotPrograms.length;
+      const arch = BOT_ARCHETYPES[idx % BOT_ARCHETYPES.length];
+      const loadout = arch.slots.map((presetId) => {
+        const p = getPresetById(presetId);
+        const prog = createProgramState('dsl', p.code);
+        return { name: p.name, mode: prog.mode, code: prog.code, blocks: prog.blocks, compiled: prog.compiled };
+      });
+      state.savedBotPrograms.push(loadout);
+    }
+  }
+
+  function createActor(opts) {
+    const diff = BOT_DIFFICULTY[state.botDifficulty] || BOT_DIFFICULTY.normal;
+    const maxHp = opts.isPlayer ? 100 : diff.hp;
+    const carts = opts.cartridges ? cloneCartridgeList(opts.cartridges) : [];
+    return {
+      id: opts.id,
+      name: opts.name,
+      role: opts.role || '',
+      isPlayer: !!opts.isPlayer,
+      x: opts.x,
+      y: opts.y,
+      vx: 0,
+      vy: 0,
+      radius: 18,
+      hp: maxHp,
+      maxHp,
+      ammo: 100,
+      maxAmmo: 100,
+      alive: true,
+      speed: opts.isPlayer ? 192 : diff.speed,
+      shootCd: 0,
+      buildCd: 0,
+      dashCd: 0,
+      dashTimer: 0,
+      dashVx: 0,
+      dashVy: 0,
+      empFreezeTimer: 0,
+      strafeDir: Math.random() < 0.5 ? 1 : -1,
+      strafeTimer: 1.5 + Math.random() * 1.5,
+      aimAngle: 0,
+      cpuCost: 0,
+      targetMode: 'NEAR',
+      modules: { SHOTGUN: false, SNIPE: false, EMP: false },
+      hitFlash: 0,
+      cartridges: carts,
+      activeSlot: 0,
+      slotSwitchCd: 1.5 + Math.random() * 1.5,
+      switchBadgeTimer: 0
+    };
+  }
+
+  function resetMatch(keepCustomCode = true, startInLobby = false) {
+    if (!keepCustomCode || state.cartridges.length === 0) initCartridges();
+    if (!keepCustomCode) state.savedBotPrograms = [];
+    ensureSavedBotPrograms(15);
+
+    if (keepCustomCode) {
+      state.bots.forEach((b, idx) => {
+        state.savedBotPrograms[idx] = cloneCartridgeList(b.cartridges);
+      });
+    }
+
+    const spawns = pickScatteredSpawns(1 + state.botCount);
+    state.player = createActor({
+      id: 'player',
+      name: 'PLAYER',
+      isPlayer: true,
+      x: spawns[0].x,
+      y: spawns[0].y
+    });
+
+    state.bots = [];
+    for (let i = 0; i < state.botCount; i++) {
+      const arch = BOT_ARCHETYPES[i % BOT_ARCHETYPES.length];
+      const loadout = state.savedBotPrograms[i];
+      state.bots.push(createActor({
+        id: `bot${i + 1}`,
+        name: `Bot ${i + 1}`,
+        role: arch.role,
+        isPlayer: false,
+        x: spawns[i + 1].x,
+        y: spawns[i + 1].y,
+        cartridges: loadout
+      }));
+    }
+
+    if (state.selectedBotIdx >= state.bots.length) state.selectedBotIdx = 0;
+
+    state.walls = [];
+    state.chests = [];
+    state.bullets = [];
+    state.particles = [];
+    state.ripples = [];
+    state.buildJob = null;
+    state.matchOver = false;
+    state.spectating = false;
+    state.spectateId = null;
+    state.paused = false;
+    state.time = 0;
+    state.supplyDropTimer = 22.0;
+
+    // Storm centered near middle with slight random offset
+    state.storm = {
+      x: WORLD_W / 2 + (Math.random() - 0.5) * 180,
+      y: WORLD_H / 2 + (Math.random() - 0.5) * 140,
+      r: 1550,
+      startR: 1550,
+      minR: 180,
+      delay: 10.0,
+      shrinkDuration: 90.0
+    };
+
+    spawnChests(14, false);
+
+    state.camera.x = state.player.x;
+    state.camera.y = state.player.y;
+    state.phase = startInLobby ? 'lobby' : 'battle';
+
+    ui.btnPause.textContent = '一時停止';
+    ui.resultOverlay.classList.remove('visible');
+    ui.spectateBanner.classList.remove('visible');
+    ui.buildBanner.classList.remove('visible');
+    closeTerminalEditor();
+
+    if (startInLobby) {
+      state.lobbySlot = state.activeSlot;
+      ui.lobbyOverlay.classList.add('open');
+      syncLobbyUI();
+    } else {
+      ui.lobbyOverlay.classList.remove('open');
+    }
+
+    populateBotDropdown();
+    loadBotDraftFromSelected();
+    syncBotEditorUI();
+    updateCartridgeHUD();
+    updateHUDValues();
+    pushConsoleLog(null, 'SYS', startInLobby ? 'ロビー待機中' : `バトルロイヤル開始！(全${1 + state.botCount}体)`, 'log-sys');
+  }
+
+  // =========================================================================
+  // Mode Conversion Helper (Lobby / Terminal / Debug)
+  // =========================================================================
+  function convertEditorMode(targetObj, newMode) {
+    if (targetObj.mode === newMode) return true;
+    const currentCompiled = compileProgram(targetObj.mode, targetObj.code, targetObj.blocks);
+    if (!currentCompiled.ok) {
+      sfx.play('error');
+      showToast(`構文エラー (${currentCompiled.errorMessage}) があるため ${newMode.toUpperCase()} へ変換できません`, 'error');
+      return false;
+    }
+    const ir = currentCompiled.instructions;
+    targetObj.mode = newMode;
+    if (newMode === 'dsl') targetObj.code = irToDSL(ir);
+    else if (newMode === 'script') targetObj.code = irToScript(ir);
+    else if (newMode === 'block') targetObj.blocks = irToBlocks(ir);
+    targetObj.compiled = compileProgram(targetObj.mode, targetObj.code, targetObj.blocks);
+    return true;
+  }
+
+  // =========================================================================
+  // Sensing & Target Priority Selection
+  // =========================================================================
   function getAllLivingActors() {
     const list = [];
     if (state.player && state.player.alive) list.push(state.player);
@@ -2394,22 +3132,43 @@
     return list;
   }
 
-  // True Battle Royale: find nearest living actor other than self
-  function findNearestEnemy(actor) {
-    const candidates = getAllLivingActors();
-    let nearest = null;
-    let bestD2 = Infinity;
-
-    for (let i = 0; i < candidates.length; i++) {
-      const c = candidates[i];
-      if (c.id === actor.id) continue;
-      const d2 = distSq(actor.x, actor.y, c.x, c.y);
-      if (d2 < bestD2) {
-        bestD2 = d2;
-        nearest = c;
+  function isActorHacking(actor) {
+    if (!actor || !actor.alive) return false;
+    if (actor.isPlayer && (state.terminalOpen || state.buildJob)) return true;
+    for (let i = 0; i < state.terminals.length; i++) {
+      const t = state.terminals[i];
+      if (distSq(actor.x, actor.y, t.x, t.y) <= TERMINAL_INTERACT_DIST * TERMINAL_INTERACT_DIST) {
+        return true;
       }
     }
-    return nearest ? { target: nearest, dist: Math.sqrt(bestD2) } : null;
+    return false;
+  }
+
+  function findTargetEnemy(actor, living) {
+    let best = null;
+    let bestScore = Infinity;
+
+    for (let i = 0; i < living.length; i++) {
+      const c = living[i];
+      if (c.id === actor.id) continue;
+      const d = Math.hypot(c.x - actor.x, c.y - actor.y);
+
+      let score = d;
+      if (actor.targetMode === 'LOW_HP') {
+        // Strongly prioritize low HP enemies, tie-break with distance
+        score = c.hp * 12 + d * 0.35;
+      } else if (actor.targetMode === 'TERM') {
+        // Prioritize enemies near/hacking a terminal
+        const hacking = isActorHacking(c);
+        score = (hacking ? 0 : 2500) + d;
+      }
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = { target: c, dist: d };
+      }
+    }
+    return best;
   }
 
   function findNearestTerminalInfo(x, y) {
@@ -2418,10 +3177,7 @@
     for (let i = 0; i < state.terminals.length; i++) {
       const t = state.terminals[i];
       const d = Math.hypot(x - t.x, y - t.y);
-      if (d < bestD) {
-        bestD = d;
-        best = t;
-      }
+      if (d < bestD) { bestD = d; best = t; }
     }
     return best ? { terminal: best, dist: bestD } : null;
   }
@@ -2429,6 +3185,18 @@
   function findNearestInteractableTerminal(x, y) {
     const info = findNearestTerminalInfo(x, y);
     return info && info.dist <= TERMINAL_INTERACT_DIST ? info.terminal : null;
+  }
+
+  function findNearestChestInfo(x, y) {
+    let best = null;
+    let bestD = Infinity;
+    for (let i = 0; i < state.chests.length; i++) {
+      const c = state.chests[i];
+      if (c.opened) continue;
+      const d = Math.hypot(x - c.x, y - c.y);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best ? { chest: best, dist: bestD } : null;
   }
 
   function findNearestEnemyBulletDist(actor) {
@@ -2443,38 +3211,90 @@
   }
 
   // =========================================================================
-  // Unified Action Execution Engine (Shared by Player & All Bots)
+  // Action Execution & Unified CPU-Cost Interpreter
   // =========================================================================
-  function spawnParticles(x, y, color, count = 8, speed = 130) {
+  function spawnParticles(x, y, color, count = 6, speed = 130) {
+    if (state.particles.length > 260) return; // keep 60fps smooth in 16-player chaos
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = (0.35 + Math.random() * 0.65) * speed;
       state.particles.push({
-        x,
-        y,
+        x, y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        life: 0.25 + Math.random() * 0.22,
-        maxLife: 0.45,
+        life: 0.22 + Math.random() * 0.2,
+        maxLife: 0.42,
         size: 2 + Math.random() * 2.5,
         color
       });
     }
   }
 
-  function performAction(actor, cmd, nearestEnemy, nearestTerm, lineNum) {
-    // Terminal movement actions do not require an enemy
+  function fireNormalShot(actor, nx, ny, lineNum) {
+    if (actor.shootCd > 0 || actor.ammo < 12) return false;
+    const diff = BOT_DIFFICULTY[state.botDifficulty] || BOT_DIFFICULTY.normal;
+    actor.shootCd = actor.isPlayer ? 0.38 : diff.shootCd;
+    actor.ammo = Math.max(0, actor.ammo - 12);
+    const bSpeed = actor.isPlayer ? 520 : diff.bulletSpeed;
+    state.bullets.push({
+      x: actor.x + nx * (actor.radius + 6),
+      y: actor.y + ny * (actor.radius + 6),
+      vx: nx * bSpeed,
+      vy: ny * bSpeed,
+      ownerId: actor.id,
+      ownerName: actor.name,
+      isPlayer: actor.isPlayer,
+      kind: 'normal',
+      damage: actor.isPlayer ? 14 : diff.damage,
+      radius: 4.5,
+      life: 1.9
+    });
+    if (actor.isPlayer) sfx.play('shoot');
+    pushConsoleLog(actor.id + ':SHOOT', actor.name, `L${lineNum} → SHOOT`, actor.isPlayer ? 'log-player' : 'log-bot');
+    return true;
+  }
+
+  function performAction(actor, cmd, nearestEnemy, nearestTerm, nearestChest, lineNum) {
+    // Target priority switches
+    if (cmd === 'TARGET_NEAR') { actor.targetMode = 'NEAR'; return true; }
+    if (cmd === 'TARGET_LOW_HP') { actor.targetMode = 'LOW_HP'; return true; }
+    if (cmd === 'TARGET_TERM') { actor.targetMode = 'TERM'; return true; }
+
+    // Safe zone navigation
+    if (cmd === 'GO_SAFE') {
+      const dx = state.storm.x - actor.x;
+      const dy = state.storm.y - actor.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d > 24) {
+        actor.vx += (dx / d) * actor.speed;
+        actor.vy += (dy / d) * actor.speed;
+      }
+      pushConsoleLog(actor.id + ':SAFE', actor.name, `L${lineNum} → GO_SAFE`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    // Loot navigation
+    if (cmd === 'LOOT') {
+      if (!nearestChest) return false;
+      const dx = nearestChest.chest.x - actor.x;
+      const dy = nearestChest.chest.y - actor.y;
+      const d = Math.hypot(dx, dy) || 1;
+      actor.vx += (dx / d) * actor.speed;
+      actor.vy += (dy / d) * actor.speed;
+      pushConsoleLog(actor.id + ':LOOT', actor.name, `L${lineNum} → LOOT`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    // Terminal navigation
     if (cmd === 'GO_TERM') {
       if (!nearestTerm) return false;
       const dx = nearestTerm.terminal.x - actor.x;
       const dy = nearestTerm.terminal.y - actor.y;
       const d = Math.hypot(dx, dy) || 1;
-      if (d > 14) {
+      if (d > 16) {
         actor.vx += (dx / d) * actor.speed;
         actor.vy += (dy / d) * actor.speed;
       }
-      actor.lastAction = 'GO_TERM';
-      pushConsoleLog(actor.id + ':TERM', actor.name, `L${lineNum} → GO_TERM`, actor.isPlayer ? 'log-player' : 'log-bot');
       return true;
     }
 
@@ -2485,7 +3305,6 @@
       const d = Math.hypot(dx, dy) || 1;
       const nx = dx / d;
       const ny = dy / d;
-      // Tangential orbit + gentle radial correction toward ORBIT_TERM_RADIUS
       const tx = -ny * actor.strafeDir;
       const ty = nx * actor.strafeDir;
       const radialErr = clamp((d - ORBIT_TERM_RADIUS) / 40, -1, 1);
@@ -2494,11 +3313,10 @@
       const len = Math.hypot(tx + rx, ty + ry) || 1;
       actor.vx += ((tx + rx) / len) * actor.speed * 0.92;
       actor.vy += ((ty + ry) / len) * actor.speed * 0.92;
-      actor.lastAction = 'ORBIT_TERM';
-      pushConsoleLog(actor.id + ':TERM', actor.name, `L${lineNum} → ORBIT_TERM`, actor.isPlayer ? 'log-player' : 'log-bot');
       return true;
     }
 
+    // Combat actions requiring a target
     const target = nearestEnemy ? nearestEnemy.target : null;
     if (!target) return false;
 
@@ -2510,25 +3328,88 @@
     actor.aimAngle = Math.atan2(ny, nx);
 
     if (cmd === 'SHOOT') {
-      if (actor.shootCd > 0 || actor.ammo < 12) return false;
-      actor.shootCd = actor.isPlayer ? 0.34 : 0.68;
-      actor.ammo = Math.max(0, actor.ammo - 12);
-      const bSpeed = actor.isPlayer ? 550 : 410;
+      return fireNormalShot(actor, nx, ny, lineNum);
+    }
+
+    if (cmd === 'SHOTGUN') {
+      if (!actor.modules.SHOTGUN) {
+        return fireNormalShot(actor, nx, ny, lineNum);
+      }
+      if (actor.shootCd > 0 || actor.ammo < 22) return false;
+      actor.shootCd = 0.72;
+      actor.ammo = Math.max(0, actor.ammo - 22);
+      const baseAng = Math.atan2(ny, nx);
+      const spread = [-0.28, -0.14, 0, 0.14, 0.28];
+      for (let i = 0; i < spread.length; i++) {
+        const a = baseAng + spread[i];
+        const vx = Math.cos(a) * 480;
+        const vy = Math.sin(a) * 480;
+        state.bullets.push({
+          x: actor.x + Math.cos(a) * (actor.radius + 6),
+          y: actor.y + Math.sin(a) * (actor.radius + 6),
+          vx, vy,
+          ownerId: actor.id,
+          ownerName: actor.name,
+          isPlayer: actor.isPlayer,
+          kind: 'shotgun',
+          damage: 8,
+          radius: 4,
+          life: 0.65
+        });
+      }
+      if (actor.isPlayer) sfx.play('shotgun');
+      pushConsoleLog(actor.id + ':SG', actor.name, `L${lineNum} → SHOTGUN`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'SNIPE') {
+      if (!actor.modules.SNIPE) {
+        return fireNormalShot(actor, nx, ny, lineNum);
+      }
+      if (actor.shootCd > 0 || actor.ammo < 28) return false;
+      actor.shootCd = 1.05;
+      actor.ammo = Math.max(0, actor.ammo - 28);
       state.bullets.push({
-        x: actor.x + nx * (actor.radius + 6),
-        y: actor.y + ny * (actor.radius + 6),
-        vx: nx * bSpeed,
-        vy: ny * bSpeed,
+        x: actor.x + nx * (actor.radius + 8),
+        y: actor.y + ny * (actor.radius + 8),
+        vx: nx * 920,
+        vy: ny * 920,
         ownerId: actor.id,
         ownerName: actor.name,
         isPlayer: actor.isPlayer,
-        damage: actor.isPlayer ? 16 : 9,
-        radius: 4.5,
-        life: 2.1
+        kind: 'snipe',
+        pierceWalls: true,
+        damage: 28,
+        radius: 5,
+        life: 1.5
       });
-      sfx.play('shoot');
-      actor.lastAction = 'SHOOT';
-      pushConsoleLog(actor.id + ':SHOOT', actor.name, `L${lineNum} → SHOOT`, actor.isPlayer ? 'log-player' : 'log-bot');
+      if (actor.isPlayer) sfx.play('snipe');
+      pushConsoleLog(actor.id + ':SN', actor.name, `L${lineNum} → SNIPE`, actor.isPlayer ? 'log-player' : 'log-bot');
+      return true;
+    }
+
+    if (cmd === 'EMP') {
+      if (!actor.modules.EMP) {
+        return fireNormalShot(actor, nx, ny, lineNum);
+      }
+      if (actor.shootCd > 0 || actor.ammo < 26) return false;
+      actor.shootCd = 1.35;
+      actor.ammo = Math.max(0, actor.ammo - 26);
+      state.bullets.push({
+        x: actor.x + nx * (actor.radius + 7),
+        y: actor.y + ny * (actor.radius + 7),
+        vx: nx * 540,
+        vy: ny * 540,
+        ownerId: actor.id,
+        ownerName: actor.name,
+        isPlayer: actor.isPlayer,
+        kind: 'emp',
+        damage: 6,
+        radius: 6.5,
+        life: 1.4
+      });
+      if (actor.isPlayer) sfx.play('emp');
+      pushConsoleLog(actor.id + ':EMP', actor.name, `L${lineNum} → EMP`, actor.isPlayer ? 'log-player' : 'log-bot');
       return true;
     }
 
@@ -2539,8 +3420,7 @@
 
       const owned = state.walls.filter((w) => w.ownerId === actor.id);
       if (owned.length >= MAX_WALLS_PER_OWNER) {
-        const oldest = owned[0];
-        const idx = state.walls.indexOf(oldest);
+        const idx = state.walls.indexOf(owned[0]);
         if (idx >= 0) state.walls.splice(idx, 1);
       }
 
@@ -2554,17 +3434,13 @@
       state.walls.push({
         x: wxCenter - w / 2,
         y: wyCenter - h / 2,
-        w,
-        h,
+        w, h,
         hp: 60,
         maxHp: 60,
-        ownerId: actor.id,
-        isPlayer: actor.isPlayer
+        ownerId: actor.id
       });
-      spawnParticles(wxCenter, wyCenter, '#c88a4b', 7, 90);
-      sfx.play('build');
-      actor.lastAction = 'BUILD';
-      pushConsoleLog(actor.id + ':BUILD', actor.name, `L${lineNum} → BUILD`, actor.isPlayer ? 'log-player' : 'log-bot');
+      spawnParticles(wxCenter, wyCenter, '#c88a4b', 6, 90);
+      if (actor.isPlayer) sfx.play('build');
       return true;
     }
 
@@ -2573,29 +3449,22 @@
       actor.dashCd = 2.1;
       actor.ammo = Math.max(0, actor.ammo - 20);
       actor.dashTimer = 0.16;
-      const dashSpd = 660;
-      actor.dashVx = -nx * dashSpd;
-      actor.dashVy = -ny * dashSpd;
-      spawnParticles(actor.x, actor.y, actor.isPlayer ? '#00f0ff' : '#ff3355', 10, 150);
-      sfx.play('dash');
-      actor.lastAction = 'DASH';
-      pushConsoleLog(actor.id + ':DASH', actor.name, `L${lineNum} → DASH`, actor.isPlayer ? 'log-player' : 'log-bot');
+      actor.dashVx = -nx * 660;
+      actor.dashVy = -ny * 660;
+      spawnParticles(actor.x, actor.y, actor.isPlayer ? '#00f0ff' : '#ff3355', 8, 140);
+      if (actor.isPlayer) sfx.play('dash');
       return true;
     }
 
     if (cmd === 'APPROACH') {
       actor.vx += nx * actor.speed;
       actor.vy += ny * actor.speed;
-      actor.lastAction = 'APPROACH';
-      pushConsoleLog(actor.id + ':MOVE', actor.name, `L${lineNum} → APPROACH`, actor.isPlayer ? 'log-player' : 'log-bot');
       return true;
     }
 
     if (cmd === 'RETREAT') {
       actor.vx -= nx * actor.speed;
       actor.vy -= ny * actor.speed;
-      actor.lastAction = 'RETREAT';
-      pushConsoleLog(actor.id + ':MOVE', actor.name, `L${lineNum} → RETREAT`, actor.isPlayer ? 'log-player' : 'log-bot');
       return true;
     }
 
@@ -2604,24 +3473,32 @@
       const py = nx * actor.strafeDir;
       actor.vx += px * actor.speed * 0.92;
       actor.vy += py * actor.speed * 0.92;
-      actor.lastAction = 'STRAFE';
-      pushConsoleLog(actor.id + ':MOVE', actor.name, `L${lineNum} → STRAFE`, actor.isPlayer ? 'log-player' : 'log-bot');
       return true;
     }
 
     return false;
   }
 
-  function runActorIR(actor, compiled) {
+  function runActorIR(actor, compiled, living) {
     if (!actor.alive) return;
+    if (actor.empFreezeTimer > 0) {
+      actor.cpuCost = 0;
+      return;
+    }
     if (!compiled || !compiled.ok) {
-      actor.cpuLoad = 0;
+      actor.cpuCost = 0;
       return;
     }
 
-    const nearestEnemy = findNearestEnemy(actor);
+    const nearestEnemy = findTargetEnemy(actor, living);
     const nearestTerm = findNearestTerminalInfo(actor.x, actor.y);
+    const nearestChest = findNearestChestInfo(actor.x, actor.y);
     const bulletDist = findNearestEnemyBulletDist(actor);
+    const inStorm = Math.hypot(actor.x - state.storm.x, actor.y - state.storm.y) > state.storm.r ? 1 : 0;
+    const los = nearestEnemy
+      ? (hasLineOfSight(actor.x, actor.y, nearestEnemy.target.x, nearestEnemy.target.y) ? 1 : 0)
+      : 0;
+    const enemyHacking = nearestEnemy && isActorHacking(nearestEnemy.target) ? 1 : 0;
 
     const vars = {
       dist: nearestEnemy ? nearestEnemy.dist : 9999,
@@ -2629,26 +3506,36 @@
       enemy_hp: nearestEnemy ? nearestEnemy.target.hp : 0,
       ammo: actor.ammo,
       term_dist: nearestTerm ? nearestTerm.dist : 9999,
-      bullet_dist: bulletDist
+      bullet_dist: bulletDist,
+      los,
+      in_storm: inStorm,
+      chest_dist: nearestChest ? nearestChest.dist : 9999,
+      alive_count: living.length,
+      enemy_hacking: enemyHacking
     };
 
     const instructions = compiled.instructions;
-    const limit = Math.min(instructions.length, MAX_CPU_LINES);
-    actor.cpuLoad = limit;
+    let usedCost = 0;
 
-    for (let i = 0; i < limit; i++) {
+    for (let i = 0; i < instructions.length; i++) {
       const inst = instructions[i];
+      const cost = CMD_COST[inst.cmd] || 1;
+      if (usedCost + cost > MAX_CPU_COST) {
+        continue; // Skip lines exceeding 12 CPU cost budget
+      }
+      usedCost += cost;
+
       if (inst.type === 'IF') {
-        const lhs = vars[inst.varName];
-        if (evaluateCondition(lhs, inst.op, inst.value)) {
-          performAction(actor, inst.cmd, nearestEnemy, nearestTerm, inst.line);
+        if (evalInstructionCond(vars, inst)) {
+          performAction(actor, inst.cmd, nearestEnemy, nearestTerm, nearestChest, inst.line);
         }
       } else {
-        performAction(actor, inst.cmd, nearestEnemy, nearestTerm, inst.line);
+        performAction(actor, inst.cmd, nearestEnemy, nearestTerm, nearestChest, inst.line);
       }
     }
 
-    // Cap combined autonomous movement velocity to actor.speed so stacking move commands isn't an exploit
+    actor.cpuCost = usedCost;
+
     const spd = Math.hypot(actor.vx, actor.vy);
     if (spd > actor.speed) {
       actor.vx = (actor.vx / spd) * actor.speed;
@@ -2657,11 +3544,65 @@
   }
 
   // =========================================================================
-  // Lobby UI Management
+  // UI Sync: Lobby, Terminal, Debug, HUD
   // =========================================================================
+  function populatePresetSelects() {
+    [ui.lobbyPresetSelect, ui.termPresetSelect, ui.botPresetSelect].forEach((sel) => {
+      if (!sel) return;
+      sel.innerHTML = '';
+      TACTICAL_PRESETS.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.label;
+        sel.appendChild(opt);
+      });
+    });
+  }
+
+  function applyPresetToTarget(targetObj, presetId) {
+    const preset = TACTICAL_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return null;
+    const baseCompiled = compileDSL(preset.code);
+    const ir = baseCompiled.instructions;
+    targetObj.name = preset.name;
+    if (targetObj.mode === 'script') {
+      targetObj.code = irToScript(ir);
+      targetObj.blocks = irToBlocks(ir);
+    } else if (targetObj.mode === 'block') {
+      targetObj.code = preset.code;
+      targetObj.blocks = irToBlocks(ir);
+    } else {
+      targetObj.code = preset.code;
+      targetObj.blocks = irToBlocks(ir);
+    }
+    targetObj.compiled = compileProgram(targetObj.mode, targetObj.code, targetObj.blocks);
+    return preset;
+  }
+
+  function syncAllSlotLabels() {
+    ui.lobbyTabs.querySelectorAll('.lobby-tab').forEach((btn) => {
+      const idx = Number(btn.dataset.slot);
+      const c = state.cartridges[idx];
+      if (c) btn.textContent = `[${idx + 1}] ${c.name}`;
+    });
+    ui.terminalTabs.querySelectorAll('.term-tab').forEach((btn) => {
+      const idx = Number(btn.dataset.slot);
+      const c = state.cartridges[idx];
+      if (c) btn.textContent = `[${idx + 1}] ${c.name}`;
+    });
+    ui.cartridgeBar.querySelectorAll('.cart-slot').forEach((btn) => {
+      const idx = Number(btn.dataset.slot);
+      const c = state.cartridges[idx];
+      const lbl = btn.querySelector('.cart-label');
+      if (c && lbl) lbl.textContent = c.name;
+    });
+  }
+
   function syncLobbyUI() {
     const cart = state.cartridges[state.lobbySlot];
     if (!cart) return;
+    ui.lobbyNameInput.value = cart.name;
+    syncAllSlotLabels();
 
     ui.lobbyModeTabs.querySelectorAll('.mode-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === cart.mode);
@@ -2689,10 +3630,9 @@
     if (!cart) return;
     const compiled = cart.compiled;
     if (compiled.ok) {
-      const count = compiled.instructions.length;
-      const capped = count > MAX_CPU_LINES ? ` (上限超過: ${MAX_CPU_LINES}行まで実行)` : '';
-      ui.lobbyValidation.textContent = `SYNTAX OK — ${Math.min(count, MAX_CPU_LINES)} / ${MAX_CPU_LINES} LINES${capped}`;
-      ui.lobbyValidation.style.color = count > MAX_CPU_LINES ? 'var(--amber)' : 'var(--green)';
+      const over = compiled.totalCost > MAX_CPU_COST ? ' (超過分スキップ)' : '';
+      ui.lobbyValidation.textContent = `SYNTAX OK — ${compiled.totalCost} / ${MAX_CPU_COST} COST${over}`;
+      ui.lobbyValidation.style.color = compiled.totalCost > MAX_CPU_COST ? 'var(--amber)' : 'var(--green)';
     } else {
       ui.lobbyValidation.textContent = compiled.errorMessage;
       ui.lobbyValidation.style.color = 'var(--red)';
@@ -2719,17 +3659,16 @@
     if (activeCart && activeCart.compiled && !activeCart.compiled.ok) {
       showToast(`警告: Slot [${state.activeSlot + 1}] に構文エラーがあります`, 'error');
     } else {
-      showToast(`Slot [${state.activeSlot + 1}] ${activeCart.name} で自律バトロワ出撃！`, 'success');
+      showToast(`全${1 + state.botCount}体のバトルロイヤル開始！`, 'success');
     }
   }
 
-  // =========================================================================
-  // Terminal Editor & 3-Second Live Build System
-  // =========================================================================
+  // Terminal Editor
   function loadTermDraftFromSlot(slotIdx) {
     const cart = state.cartridges[slotIdx];
     state.editingSlot = slotIdx;
     state.termDraft = {
+      name: cart.name,
       mode: cart.mode,
       code: cart.code,
       blocks: cloneBlocks(cart.blocks),
@@ -2740,6 +3679,8 @@
 
   function syncTerminalEditorUI() {
     const d = state.termDraft;
+    ui.termNameInput.value = d.name;
+    syncAllSlotLabels();
     ui.terminalTabs.querySelectorAll('.term-tab').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.slot) === state.editingSlot);
     });
@@ -2767,9 +3708,8 @@
     const d = state.termDraft;
     d.compiled = compileProgram(d.mode, d.code, d.blocks);
     if (d.compiled.ok) {
-      const n = Math.min(d.compiled.instructions.length, MAX_CPU_LINES);
-      ui.termValidation.textContent = `SYNTAX OK (${n}/${MAX_CPU_LINES})`;
-      ui.termValidation.style.color = 'var(--green)';
+      ui.termValidation.textContent = `SYNTAX OK (${d.compiled.totalCost}/${MAX_CPU_COST} COST)`;
+      ui.termValidation.style.color = d.compiled.totalCost > MAX_CPU_COST ? 'var(--amber)' : 'var(--green)';
     } else {
       ui.termValidation.textContent = d.compiled.errorMessage;
       ui.termValidation.style.color = 'var(--red)';
@@ -2801,6 +3741,7 @@
     state.buildJob = {
       terminalId: termId,
       slot,
+      name: (d.name || '').trim() || `Slot ${slot + 1}`,
       mode: d.mode,
       code: d.code,
       blocks: cloneBlocks(d.blocks),
@@ -2828,13 +3769,7 @@
     const term = state.terminals.find((t) => t.id === job.terminalId) || state.terminals[0];
     if (job.rippleAccum >= 0.45) {
       job.rippleAccum = 0;
-      state.ripples.push({
-        x: term.x,
-        y: term.y,
-        r: 18,
-        maxR: 195,
-        alpha: 0.9
-      });
+      state.ripples.push({ x: term.x, y: term.y, r: 18, maxR: 220, alpha: 0.9 });
     }
 
     const ratio = clamp(job.elapsed / job.duration, 0, 1);
@@ -2847,10 +3782,12 @@
     if (job.elapsed >= job.duration) {
       const compiled = compileProgram(job.mode, job.code, job.blocks);
       const cart = state.cartridges[job.slot];
+      cart.name = job.name;
       cart.mode = job.mode;
       cart.code = job.code;
       cart.blocks = cloneBlocks(job.blocks);
       cart.compiled = compiled;
+      syncAllSlotLabels();
       state.buildJob = null;
       ui.buildBanner.classList.remove('visible');
 
@@ -2867,42 +3804,59 @@
     }
   }
 
-  // =========================================================================
-  // Debug Panel (Bot AI Editor) Management
-  // =========================================================================
+  // Debug Bot Editor
+  function populateBotDropdown() {
+    ui.botSelectDropdown.innerHTML = '';
+    state.bots.forEach((b, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `${b.name} — ${b.role} [${b.alive ? '生存' : '撃破'}]`;
+      if (idx === state.selectedBotIdx) opt.selected = true;
+      ui.botSelectDropdown.appendChild(opt);
+    });
+  }
+
   function loadBotDraftFromSelected() {
     if (state.selectedBotIdx >= state.bots.length) state.selectedBotIdx = 0;
     const bot = state.bots[state.selectedBotIdx];
-    if (!bot) return;
+    if (!bot || !bot.cartridges.length) return;
+    const slot = clamp(state.selectedBotSlot, 0, bot.cartridges.length - 1);
+    state.selectedBotSlot = slot;
+    const cart = bot.cartridges[slot];
     state.botDraft = {
-      mode: bot.mode,
-      code: bot.code,
-      blocks: cloneBlocks(bot.blocks),
-      compiled: bot.compiled
+      name: cart.name,
+      mode: cart.mode,
+      code: cart.code,
+      blocks: cloneBlocks(cart.blocks),
+      compiled: cart.compiled
     };
   }
 
   function syncBotEditorUI() {
     if (state.selectedBotIdx >= state.bots.length) state.selectedBotIdx = 0;
     const bot = state.bots[state.selectedBotIdx];
-    if (!bot) return;
-
-    ui.botSelector.querySelectorAll('.bot-tab').forEach((t) => {
-      const idx = Number(t.dataset.bot);
-      t.style.display = idx < state.bots.length ? '' : 'none';
-      t.classList.toggle('active', idx === state.selectedBotIdx);
-    });
-
-    ui.botMetaRole.textContent = bot.role;
-    if (bot.compiled && !bot.compiled.ok) {
-      ui.botMetaStatus.textContent = bot.compiled.errorMessage;
+    if (!bot || !bot.cartridges.length) return;
+    ui.botSelectDropdown.value = String(state.selectedBotIdx);
+    ui.botMetaRole.textContent = `${bot.role} ｜ 実行中: [${bot.activeSlot + 1}]`;
+    const activeCart = bot.cartridges[bot.activeSlot];
+    if (activeCart && activeCart.compiled && !activeCart.compiled.ok) {
+      ui.botMetaStatus.textContent = activeCart.compiled.errorMessage;
       ui.botMetaStatus.style.color = 'var(--red)';
     } else {
-      ui.botMetaStatus.textContent = bot.alive ? `稼働中 (CPU ${bot.cpuLoad}/${MAX_CPU_LINES})` : '撃破済み';
+      ui.botMetaStatus.textContent = bot.alive ? `稼働中 (${bot.cpuCost}/${MAX_CPU_COST})` : '撃破済み';
       ui.botMetaStatus.style.color = bot.alive ? 'var(--green)' : 'var(--text-dim)';
     }
 
+    ui.botCartTabs.querySelectorAll('.bot-cart-tab').forEach((btn) => {
+      const idx = Number(btn.dataset.slot);
+      const c = bot.cartridges[idx];
+      if (c) btn.textContent = `[${idx + 1}] ${c.name}`;
+      btn.classList.toggle('active', idx === state.selectedBotSlot);
+      btn.classList.toggle('running', idx === bot.activeSlot);
+    });
+
     const d = state.botDraft;
+    ui.botCartNameInput.value = d.name;
     ui.botModeTabs.querySelectorAll('.mode-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === d.mode);
     });
@@ -2920,20 +3874,19 @@
     }
   }
 
-  // =========================================================================
-  // HUD Sync
-  // =========================================================================
+  // HUD
   function selectCartridge(slotIndex) {
     if (slotIndex < 0 || slotIndex >= state.cartridges.length) return;
     if (state.activeSlot !== slotIndex) {
       state.activeSlot = slotIndex;
       sfx.play('switch');
-      pushConsoleLog(null, 'PLAYER', `カートリッジ [${slotIndex + 1}] ${state.cartridges[slotIndex].name} へ切替`, 'log-player');
+      pushConsoleLog(null, 'PLAYER', `Slot [${slotIndex + 1}] ${state.cartridges[slotIndex].name} へ切替`, 'log-player');
     }
     updateCartridgeHUD();
   }
 
   function updateCartridgeHUD() {
+    syncAllSlotLabels();
     ui.cartridgeBar.querySelectorAll('.cart-slot').forEach((btn) => {
       const idx = Number(btn.dataset.slot);
       const cart = state.cartridges[idx];
@@ -2957,20 +3910,28 @@
   function updateHUDValues() {
     const p = state.player;
     if (!p) return;
-    const hpPct = clamp((p.hp / p.maxHp) * 100, 0, 100);
-    const ammoPct = clamp((p.ammo / p.maxAmmo) * 100, 0, 100);
-    const cpuPct = clamp((p.cpuLoad / MAX_CPU_LINES) * 100, 0, 100);
-
     ui.hudHpText.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
     ui.hudAmmoText.textContent = `${Math.floor(p.ammo)}`;
-    ui.hudCpuText.textContent = `${p.cpuLoad} / ${MAX_CPU_LINES}`;
+    ui.hudCpuText.textContent = `${p.cpuCost} / ${MAX_CPU_COST}`;
 
-    ui.hpFill.style.width = `${hpPct}%`;
-    ui.ammoFill.style.width = `${ammoPct}%`;
-    ui.cpuFill.style.width = `${cpuPct}%`;
+    ui.hpFill.style.width = `${clamp((p.hp / p.maxHp) * 100, 0, 100)}%`;
+    ui.ammoFill.style.width = `${clamp((p.ammo / p.maxAmmo) * 100, 0, 100)}%`;
+    ui.cpuFill.style.width = `${clamp((p.cpuCost / MAX_CPU_COST) * 100, 0, 100)}%`;
 
-    const aliveTotal = getAllLivingActors().length;
-    ui.aliveBotsCount.textContent = String(aliveTotal);
+    ui.modSg.className = `mod-badge ${p.modules.SHOTGUN ? 'owned-sg' : ''}`;
+    ui.modSn.className = `mod-badge ${p.modules.SNIPE ? 'owned-sn' : ''}`;
+    ui.modEmp.className = `mod-badge ${p.modules.EMP ? 'owned-emp' : ''}`;
+
+    const living = getAllLivingActors();
+    ui.aliveCountText.textContent = String(living.length);
+
+    if (state.time < state.storm.delay) {
+      ui.stormStatusText.textContent = `${Math.ceil(state.storm.delay - state.time)}s後収縮`;
+    } else if (state.storm.r > state.storm.minR + 2) {
+      ui.stormStatusText.textContent = `収縮中 R:${Math.round(state.storm.r)}`;
+    } else {
+      ui.stormStatusText.textContent = '最終円';
+    }
 
     const nearTerm = p.alive && state.phase === 'battle'
       ? findNearestInteractableTerminal(p.x, p.y)
@@ -2979,7 +3940,7 @@
   }
 
   // =========================================================================
-  // Core Simulation Step (60fps)
+  // Core Simulation Step (60fps Optimized)
   // =========================================================================
   function updateActorPhysics(actor, dt) {
     if (!actor.alive) return;
@@ -2988,6 +3949,7 @@
     actor.buildCd = Math.max(0, actor.buildCd - dt);
     actor.dashCd = Math.max(0, actor.dashCd - dt);
     actor.hitFlash = Math.max(0, actor.hitFlash - dt);
+    actor.empFreezeTimer = Math.max(0, actor.empFreezeTimer - dt);
     actor.ammo = Math.min(actor.maxAmmo, actor.ammo + 26 * dt);
 
     actor.strafeTimer -= dt;
@@ -2996,29 +3958,116 @@
       actor.strafeTimer = 1.6 + Math.random() * 1.8;
     }
 
-    let moveX = actor.vx;
-    let moveY = actor.vy;
-
-    if (actor.dashTimer > 0) {
-      actor.dashTimer -= dt;
-      moveX = actor.dashVx;
-      moveY = actor.dashVy;
+    if (actor.empFreezeTimer <= 0) {
+      let moveX = actor.vx;
+      let moveY = actor.vy;
+      if (actor.dashTimer > 0) {
+        actor.dashTimer -= dt;
+        moveX = actor.dashVx;
+        moveY = actor.dashVy;
+      }
+      actor.x += moveX * dt;
+      actor.y += moveY * dt;
     }
 
-    actor.x += moveX * dt;
-    actor.y += moveY * dt;
+    actor.x = clamp(actor.x, actor.radius + 8, WORLD_W - actor.radius - 8);
+    actor.y = clamp(actor.y, actor.radius + 8, WORLD_H - actor.radius - 8);
 
-    actor.x = clamp(actor.x, actor.radius + 6, WORLD_W - actor.radius - 6);
-    actor.y = clamp(actor.y, actor.radius + 6, WORLD_H - actor.radius - 6);
-
+    // Collide with static obstacles
+    for (let i = 0; i < STATIC_OBSTACLES.length; i++) {
+      resolveCircleRect(actor, STATIC_OBSTACLES[i]);
+    }
+    // Collide with player-built walls
     for (let i = 0; i < state.walls.length; i++) {
       resolveCircleRect(actor, state.walls[i]);
     }
+
+    // Storm Damage (4 HP/sec outside safe zone)
+    if (Math.hypot(actor.x - state.storm.x, actor.y - state.storm.y) > state.storm.r) {
+      actor.hp = Math.max(0, actor.hp - 4.0 * dt);
+      if (actor.hp <= 0) {
+        actor.alive = false;
+        spawnParticles(actor.x, actor.y, '#b86bff', 16, 180);
+        const msg = `${actor.name} がストームに飲まれました`;
+        pushConsoleLog(null, 'STORM', msg, actor.isPlayer ? 'log-err' : 'log-sys');
+        if (actor.isPlayer) showToast(msg, 'error');
+      }
+    }
+
+    // Chest Pickup
+    for (let i = 0; i < state.chests.length; i++) {
+      const c = state.chests[i];
+      if (c.opened) continue;
+      if (distSq(actor.x, actor.y, c.x, c.y) <= (actor.radius + 16) * (actor.radius + 16)) {
+        c.opened = true;
+        spawnParticles(c.x, c.y, '#ffe047', 12, 140);
+        if (c.loot === 'MEDKIT') {
+          actor.hp = Math.min(actor.maxHp, actor.hp + 35);
+          if (actor.isPlayer) {
+            sfx.play('loot');
+            showToast('宝箱: MEDKIT (HP +35 回復！)', 'loot');
+          }
+          pushConsoleLog(null, 'LOOT', `${actor.name} が MEDKIT を入手`, actor.isPlayer ? 'log-player' : 'log-bot');
+        } else {
+          if (actor.modules[c.loot]) {
+            actor.hp = Math.min(actor.maxHp, actor.hp + 20);
+            actor.ammo = Math.min(actor.maxAmmo, actor.ammo + 40);
+            if (actor.isPlayer) {
+              sfx.play('loot');
+              showToast(`宝箱: ${c.loot} (所持済み → HP+20 / EN+40)`, 'loot');
+            }
+          } else {
+            actor.modules[c.loot] = true;
+            if (actor.isPlayer) {
+              sfx.play('loot');
+              showToast(`宝箱: ${c.loot} モジュールを入手！`, 'loot');
+            }
+            pushConsoleLog(null, 'LOOT', `${actor.name} が ${c.loot} を装備`, actor.isPlayer ? 'log-player' : 'log-bot');
+          }
+        }
+      }
+    }
+  }
+
+  function cycleSpectateTarget() {
+    const aliveBots = state.bots.filter((b) => b.alive);
+    if (aliveBots.length === 0) return;
+    const curIdx = aliveBots.findIndex((b) => b.id === state.spectateId);
+    const next = aliveBots[(curIdx + 1) % aliveBots.length];
+    state.spectateId = next.id;
+    ui.spectateText.textContent = `SPECTATING: ${next.name} (${next.role})`;
+  }
+
+  function updateCamera(dt) {
+    let targetActor = null;
+    if (state.player && state.player.alive) {
+      targetActor = state.player;
+    } else {
+      const aliveBots = state.bots.filter((b) => b.alive);
+      targetActor = aliveBots.find((b) => b.id === state.spectateId) || aliveBots[0] || null;
+      if (targetActor && targetActor.id !== state.spectateId) {
+        state.spectateId = targetActor.id;
+        ui.spectateText.textContent = `SPECTATING: ${targetActor.name} (${targetActor.role})`;
+      }
+    }
+
+    if (targetActor) {
+      const lerp = Math.min(1, dt * 8);
+      state.camera.x += (targetActor.x - state.camera.x) * lerp;
+      state.camera.y += (targetActor.y - state.camera.y) * lerp;
+    }
+
+    // Keep camera inside world bounds when viewport < world
+    const halfW = state.viewW * 0.5;
+    const halfH = state.viewH * 0.5;
+    state.camera.x = state.viewW >= WORLD_W ? WORLD_W * 0.5 : clamp(state.camera.x, halfW, WORLD_W - halfW);
+    state.camera.y = state.viewH >= WORLD_H ? WORLD_H * 0.5 : clamp(state.camera.y, halfH, WORLD_H - halfH);
   }
 
   function updateGame(dt) {
     if (state.phase === 'lobby') {
       state.time += dt;
+      updateCamera(dt);
       return;
     }
     if (state.paused) return;
@@ -3026,37 +4075,85 @@
     state.time += dt;
     updateBuildJob(dt);
 
-    // 100% Autonomous Player (continues fighting even while terminal overlay is open)
+    // Storm Shrink
+    if (state.time > state.storm.delay) {
+      const t = clamp((state.time - state.storm.delay) / state.storm.shrinkDuration, 0, 1);
+      state.storm.r = state.storm.startR + (state.storm.minR - state.storm.startR) * t;
+    }
+
+    // Periodic Supply Drop
+    state.supplyDropTimer -= dt;
+    if (state.supplyDropTimer <= 0) {
+      state.supplyDropTimer = 24.0;
+      const unopened = state.chests.filter((c) => !c.opened).length;
+      if (unopened < 12) {
+        spawnChests(2, true);
+        showToast('安全地帯内に補給宝箱が投下されました！', 'loot');
+      }
+    }
+
+    const living = getAllLivingActors();
+
+    // Run Player IR
     const p = state.player;
     if (p && p.alive) {
-      p.vx = 0;
-      p.vy = 0;
+      p.vx = 0; p.vy = 0;
       const activeCart = state.cartridges[state.activeSlot];
-      runActorIR(p, activeCart ? activeCart.compiled : null);
+      runActorIR(p, activeCart ? activeCart.compiled : null, living);
       updateActorPhysics(p, dt);
     }
 
-    // Autonomous Bots
+    // Run Bots IR (with Autonomous Mid-Match Cartridge Switching!)
     for (let i = 0; i < state.bots.length; i++) {
       const bot = state.bots[i];
       if (!bot.alive) continue;
-      bot.vx = 0;
-      bot.vy = 0;
-      runActorIR(bot, bot.compiled);
+      bot.slotSwitchCd = Math.max(0, bot.slotSwitchCd - dt);
+      bot.switchBadgeTimer = Math.max(0, bot.switchBadgeTimer - dt);
+
+      if (bot.empFreezeTimer <= 0 && bot.slotSwitchCd <= 0 && bot.cartridges.length >= 3) {
+        const nearestEnemy = findTargetEnemy(bot, living);
+        const nearestChest = findNearestChestInfo(bot.x, bot.y);
+        const ownedMods = (bot.modules.SHOTGUN ? 1 : 0) + (bot.modules.SNIPE ? 1 : 0) + (bot.modules.EMP ? 1 : 0);
+        const inStorm = Math.hypot(bot.x - state.storm.x, bot.y - state.storm.y) > state.storm.r;
+
+        let desiredSlot = 0; // Main combat cartridge
+        if (bot.hp <= 42 || (nearestEnemy && nearestEnemy.dist < 165)) {
+          desiredSlot = 1; // Defensive / Close-range counter cartridge
+        } else if (
+          (!inStorm && ownedMods === 0 && nearestChest && nearestChest.dist < 420) ||
+          living.length <= 4
+        ) {
+          desiredSlot = 2; // Utility / Loot / Endgame cartridge
+        }
+
+        // Only switch if target slot has valid compiled code
+        const targetCart = bot.cartridges[desiredSlot];
+        if (desiredSlot !== bot.activeSlot && targetCart && targetCart.compiled && targetCart.compiled.ok) {
+          bot.activeSlot = desiredSlot;
+          bot.slotSwitchCd = 2.8 + Math.random() * 1.4;
+          bot.switchBadgeTimer = 2.0;
+          pushConsoleLog(bot.id + ':SW', bot.name, `カートリッジ [${desiredSlot + 1}] ${targetCart.name} へ切替`, 'log-bot');
+        }
+      }
+
+      bot.vx = 0; bot.vy = 0;
+      const botCart = bot.cartridges[bot.activeSlot];
+      runActorIR(bot, botCart ? botCart.compiled : null, living);
       updateActorPhysics(bot, dt);
     }
 
-    // Soft separation among all living actors
-    const allActors = getAllLivingActors();
-    for (let i = 0; i < allActors.length; i++) {
-      for (let j = i + 1; j < allActors.length; j++) {
-        const a = allActors[i];
-        const b = allActors[j];
+    // Soft actor separation
+    const aliveNow = getAllLivingActors();
+    for (let i = 0; i < aliveNow.length; i++) {
+      for (let j = i + 1; j < aliveNow.length; j++) {
+        const a = aliveNow[i];
+        const b = aliveNow[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const d = Math.hypot(dx, dy) || 0.001;
+        const d2 = dx * dx + dy * dy;
         const minDist = a.radius + b.radius + 2;
-        if (d < minDist) {
+        if (d2 < minDist * minDist) {
+          const d = Math.sqrt(d2) || 0.001;
           const push = (minDist - d) * 0.5;
           a.x -= (dx / d) * push;
           a.y -= (dy / d) * push;
@@ -3066,7 +4163,7 @@
       }
     }
 
-    // Bullets vs Walls & All Living Actors (excluding shooter)
+    // Bullets
     for (let i = state.bullets.length - 1; i >= 0; i--) {
       const b = state.bullets[i];
       b.x += b.vx * dt;
@@ -3078,52 +4175,75 @@
         continue;
       }
 
-      // Bullet vs Walls
-      let hitWall = false;
-      for (let wIdx = state.walls.length - 1; wIdx >= 0; wIdx--) {
-        const w = state.walls[wIdx];
-        if (circleRectCollide(b.x, b.y, b.radius, w.x, w.y, w.w, w.h)) {
-          w.hp -= b.damage;
-          spawnParticles(b.x, b.y, '#c88a4b', 5, 110);
-          sfx.play('hit');
-          if (w.hp <= 0) {
-            spawnParticles(w.x + w.w / 2, w.y + w.h / 2, '#9e622d', 12, 160);
-            state.walls.splice(wIdx, 1);
-          }
-          hitWall = true;
+      // Bullet vs Static Obstacles (NEVER pierced, even by SNIPE)
+      let hitStatic = false;
+      for (let oIdx = 0; oIdx < STATIC_OBSTACLES.length; oIdx++) {
+        const o = STATIC_OBSTACLES[oIdx];
+        if (circleRectCollide(b.x, b.y, b.radius, o.x, o.y, o.w, o.h)) {
+          spawnParticles(b.x, b.y, '#8d9fb5', 4, 90);
+          hitStatic = true;
           break;
         }
       }
-      if (hitWall) {
+      if (hitStatic) {
         state.bullets.splice(i, 1);
         continue;
       }
 
-      // True Battle Royale hit check: any living actor whose id !== bullet.ownerId
+      // Bullet vs Built Walls (SNIPE pierces built walls!)
+      if (!b.pierceWalls) {
+        let hitWall = false;
+        for (let wIdx = state.walls.length - 1; wIdx >= 0; wIdx--) {
+          const w = state.walls[wIdx];
+          if (circleRectCollide(b.x, b.y, b.radius, w.x, w.y, w.w, w.h)) {
+            w.hp -= b.damage;
+            spawnParticles(b.x, b.y, '#c88a4b', 4, 100);
+            if (w.hp <= 0) {
+              spawnParticles(w.x + w.w / 2, w.y + w.h / 2, '#9e622d', 10, 150);
+              state.walls.splice(wIdx, 1);
+            }
+            hitWall = true;
+            break;
+          }
+        }
+        if (hitWall) {
+          state.bullets.splice(i, 1);
+          continue;
+        }
+      }
+
+      // Bullet vs Living Actors (excluding owner)
       let hitActor = false;
-      for (let tIdx = 0; tIdx < allActors.length; tIdx++) {
-        const t = allActors[tIdx];
+      for (let tIdx = 0; tIdx < aliveNow.length; tIdx++) {
+        const t = aliveNow[tIdx];
         if (!t.alive || t.id === b.ownerId) continue;
         const hitR = t.radius + b.radius;
         if (distSq(b.x, b.y, t.x, t.y) <= hitR * hitR) {
           t.hp = Math.max(0, t.hp - b.damage);
           t.hitFlash = 0.14;
-          spawnParticles(b.x, b.y, b.isPlayer ? '#00f0ff' : '#ff3355', 7, 140);
-          sfx.play('hit');
+          if (b.kind === 'emp') {
+            t.empFreezeTimer = 2.5;
+            spawnParticles(t.x, t.y, '#b86bff', 12, 160);
+            if (t.isPlayer) showToast('EMP被弾！2.5秒間システムフリーズ！', 'error');
+            pushConsoleLog(null, 'EMP', `${b.ownerName} のEMPが ${t.name} をフリーズ`, 'log-sys');
+          } else {
+            spawnParticles(b.x, b.y, b.isPlayer ? '#00f0ff' : '#ff3355', 5, 130);
+          }
+          if (t.isPlayer || b.isPlayer) sfx.play('hit');
+
           if (t.hp <= 0) {
             t.alive = false;
-            spawnParticles(t.x, t.y, t.isPlayer ? '#00f0ff' : '#ff3355', 22, 220);
+            spawnParticles(t.x, t.y, t.isPlayer ? '#00f0ff' : '#ff3355', 18, 210);
             const msg = `${b.ownerName} が ${t.name} を撃破！`;
             pushConsoleLog(null, 'KILL', msg, t.isPlayer ? 'log-err' : 'log-sys');
-            showToast(msg, t.isPlayer ? 'error' : 'success');
+            if (t.isPlayer || b.isPlayer) showToast(msg, t.isPlayer ? 'error' : 'success');
+            if (ui.debugPanel.classList.contains('open')) populateBotDropdown();
           }
           hitActor = true;
           break;
         }
       }
-      if (hitActor) {
-        state.bullets.splice(i, 1);
-      }
+      if (hitActor) state.bullets.splice(i, 1);
     }
 
     // Particles
@@ -3131,73 +4251,79 @@
       const pt = state.particles[i];
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
-      pt.vx *= 0.94;
-      pt.vy *= 0.94;
+      pt.vx *= 0.93;
+      pt.vy *= 0.93;
       pt.life -= dt;
       if (pt.life <= 0) state.particles.splice(i, 1);
     }
 
-    // Terminal build ripples
+    // Ripples
     for (let i = state.ripples.length - 1; i >= 0; i--) {
       const rp = state.ripples[i];
-      rp.r += 170 * dt;
+      rp.r += 180 * dt;
       rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
       if (rp.r >= rp.maxR) state.ripples.splice(i, 1);
     }
 
     // Match Result Check
+    const aliveBots = state.bots.filter((b) => b.alive);
     if (!state.matchOver) {
-      const aliveBots = state.bots.filter((b) => b.alive).length;
       if (!p.alive) {
         state.matchOver = true;
         state.phase = 'result';
         closeTerminalEditor();
-        ui.resultTitle.textContent = 'SYSTEM TERMINATED';
+        ui.resultTitle.textContent = `ELIMINATED // #${aliveBots.length + 1}`;
         ui.resultTitle.style.color = 'var(--red)';
-        ui.resultSub.textContent = 'プレイヤーAIが撃破されました。ロビーでコードを見直して再出撃してください。';
+        ui.resultSub.textContent = 'プレイヤーAIが撃破されました。このまま他Botの決着を観戦するか、ロビーでコードを見直せます。';
+        ui.btnResultSpectate.style.display = aliveBots.length > 0 ? '' : 'none';
         ui.resultOverlay.classList.add('visible');
-      } else if (aliveBots === 0) {
+      } else if (aliveBots.length === 0) {
         state.matchOver = true;
         state.phase = 'result';
         closeTerminalEditor();
-        ui.resultTitle.textContent = 'VICTORY // LAST STANDING';
+        ui.resultTitle.textContent = 'VICTORY ROYALE // #1';
         ui.resultTitle.style.color = 'var(--green)';
-        ui.resultSub.textContent = 'バトルロイヤルを制覇しました！デバッグパネルでBot AIを強化して再戦できます。';
+        ui.resultSub.textContent = `全${1 + state.botCount}体のバトルロイヤルを制覇しました！`;
+        ui.btnResultSpectate.style.display = 'none';
         ui.resultOverlay.classList.add('visible');
       }
+    } else if (state.spectating && aliveBots.length <= 1) {
+      const winner = aliveBots[0];
+      ui.spectateText.textContent = winner ? `WINNER: ${winner.name} (${winner.role})` : 'MATCH FINISHED';
     }
 
+    updateCamera(dt);
     updateHUDValues();
   }
 
   // =========================================================================
-  // Rendering (Canvas 2D API)
+  // Rendering (Camera Viewport + Minimap + Culling)
   // =========================================================================
   function resizeCanvas() {
     const rect = stageWrap.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    state.viewW = Math.max(200, rect.width);
+    state.viewH = Math.max(200, rect.height);
+    canvas.width = Math.floor(state.viewW * dpr);
+    canvas.height = Math.floor(state.viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-    const pad = 16;
-    const availW = Math.max(100, rect.width - pad * 2);
-    const availH = Math.max(100, rect.height - pad * 2);
-    state.scale = Math.min(availW / WORLD_W, availH / WORLD_H);
-    state.offsetX = (rect.width - WORLD_W * state.scale) * 0.5;
-    state.offsetY = (rect.height - WORLD_H * state.scale) * 0.5;
+  function inView(x, y, margin = 80) {
+    const camLeft = state.camera.x - state.viewW * 0.5 - margin;
+    const camRight = state.camera.x + state.viewW * 0.5 + margin;
+    const camTop = state.camera.y - state.viewH * 0.5 - margin;
+    const camBottom = state.camera.y + state.viewH * 0.5 + margin;
+    return x >= camLeft && x <= camRight && y >= camTop && y <= camBottom;
   }
 
   function drawActor(actor) {
-    if (!actor.alive) return;
+    if (!actor.alive || !inView(actor.x, actor.y, 70)) return;
     ctx.save();
 
     const baseColor = actor.isPlayer ? '#1e90ff' : '#ff3355';
-    const glowColor = actor.isPlayer ? 'rgba(0, 240, 255, 0.5)' : 'rgba(255, 51, 85, 0.5)';
-
-    // Aim direction indicator
-    const ax = actor.x + Math.cos(actor.aimAngle) * (actor.radius + 8);
-    const ay = actor.y + Math.sin(actor.aimAngle) * (actor.radius + 8);
+    const ax = actor.x + Math.cos(actor.aimAngle) * (actor.radius + 9);
+    const ay = actor.y + Math.sin(actor.aimAngle) * (actor.radius + 9);
     ctx.strokeStyle = actor.isPlayer ? '#00f0ff' : '#ff7790';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -3205,31 +4331,28 @@
     ctx.lineTo(ax, ay);
     ctx.stroke();
 
-    // Body circle
-    ctx.shadowColor = glowColor;
-    ctx.shadowBlur = 14;
     ctx.fillStyle = actor.hitFlash > 0 ? '#ffffff' : baseColor;
     ctx.beginPath();
     ctx.arc(actor.x, actor.y, actor.radius, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.shadowBlur = 0;
     ctx.strokeStyle = actor.isPlayer ? '#8ce8ff' : '#ff99aa';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    const hasErr = actor.isPlayer
-      ? (state.cartridges[state.activeSlot] && !state.cartridges[state.activeSlot].compiled.ok)
-      : (actor.compiled && !actor.compiled.ok);
-
-    if (hasErr) {
-      ctx.strokeStyle = '#ff3355';
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 2;
+    // EMP Freeze Visual
+    if (actor.empFreezeTimer > 0) {
+      ctx.strokeStyle = '#c880ff';
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(actor.x, actor.y, actor.radius + 6, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e6c2ff';
+      ctx.fillText('EMP FROZEN', actor.x, actor.y + actor.radius + 14);
     }
 
     // Overhead Name + HP Bar
@@ -3237,8 +4360,7 @@
     const barH = 5;
     const bx = actor.x - barW / 2;
     const by = actor.y - actor.radius - 14;
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
     ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
     ctx.fillStyle = actor.isPlayer ? '#00f0ff' : '#ff3355';
     ctx.fillRect(bx, by, barW * clamp(actor.hp / actor.maxHp, 0, 1), barH);
@@ -3248,63 +4370,156 @@
     ctx.fillStyle = actor.isPlayer ? '#a8f6ff' : '#ffb8c4';
     ctx.fillText(actor.name, actor.x, by - 5);
 
+    if (!actor.isPlayer && actor.cartridges && actor.cartridges[actor.activeSlot]) {
+      const cName = actor.cartridges[actor.activeSlot].name;
+      ctx.font = actor.switchBadgeTimer > 0 ? 'bold 10px monospace' : '9px monospace';
+      ctx.fillStyle = actor.switchBadgeTimer > 0 ? '#00ff88' : 'rgba(255, 190, 200, 0.72)';
+      ctx.fillText(`[${actor.activeSlot + 1}] ${cName}`, actor.x, actor.y + actor.radius + (actor.empFreezeTimer > 0 ? 25 : 13));
+    }
+
     ctx.restore();
   }
 
+  function renderMinimap() {
+    const mw = miniCanvas.width;
+    const mh = miniCanvas.height;
+    const sx = mw / WORLD_W;
+    const sy = mh / WORLD_H;
+
+    miniCtx.clearRect(0, 0, mw, mh);
+    miniCtx.fillStyle = '#070d17';
+    miniCtx.fillRect(0, 0, mw, mh);
+
+    // Static obstacles
+    miniCtx.fillStyle = '#475569';
+    for (let i = 0; i < STATIC_OBSTACLES.length; i++) {
+      const o = STATIC_OBSTACLES[i];
+      miniCtx.fillRect(o.x * sx, o.y * sy, Math.max(2, o.w * sx), Math.max(2, o.h * sy));
+    }
+
+    // Storm circle
+    miniCtx.save();
+    miniCtx.strokeStyle = '#b86bff';
+    miniCtx.lineWidth = 1.5;
+    miniCtx.beginPath();
+    miniCtx.arc(state.storm.x * sx, state.storm.y * sy, state.storm.r * sx, 0, Math.PI * 2);
+    miniCtx.stroke();
+    miniCtx.restore();
+
+    // Terminals
+    miniCtx.fillStyle = '#00ff88';
+    for (let i = 0; i < state.terminals.length; i++) {
+      const t = state.terminals[i];
+      miniCtx.fillRect(t.x * sx - 2.5, t.y * sy - 2.5, 5, 5);
+    }
+
+    // Unopened Chests
+    miniCtx.fillStyle = '#ffe047';
+    for (let i = 0; i < state.chests.length; i++) {
+      const c = state.chests[i];
+      if (c.opened) continue;
+      miniCtx.fillRect(c.x * sx - 1.5, c.y * sy - 1.5, 3, 3);
+    }
+
+    // Bots
+    miniCtx.fillStyle = '#ff3355';
+    for (let i = 0; i < state.bots.length; i++) {
+      const b = state.bots[i];
+      if (!b.alive) continue;
+      miniCtx.beginPath();
+      miniCtx.arc(b.x * sx, b.y * sy, 2.5, 0, Math.PI * 2);
+      miniCtx.fill();
+    }
+
+    // Player
+    if (state.player && state.player.alive) {
+      miniCtx.fillStyle = '#00f0ff';
+      miniCtx.beginPath();
+      miniCtx.arc(state.player.x * sx, state.player.y * sy, 3.5, 0, Math.PI * 2);
+      miniCtx.fill();
+      miniCtx.strokeStyle = '#ffffff';
+      miniCtx.lineWidth = 1;
+      miniCtx.stroke();
+    }
+
+    // Camera Viewport Box
+    const vx = (state.camera.x - state.viewW * 0.5) * sx;
+    const vy = (state.camera.y - state.viewH * 0.5) * sy;
+    miniCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    miniCtx.lineWidth = 1;
+    miniCtx.strokeRect(vx, vy, state.viewW * sx, state.viewH * sy);
+  }
+
   function render() {
-    const rect = stageWrap.getBoundingClientRect();
-    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.clearRect(0, 0, state.viewW, state.viewH);
+
+    const camLeft = state.camera.x - state.viewW * 0.5;
+    const camTop = state.camera.y - state.viewH * 0.5;
 
     ctx.save();
-    ctx.translate(state.offsetX, state.offsetY);
-    ctx.scale(state.scale, state.scale);
+    ctx.translate(-camLeft, -camTop);
 
-    // Arena Background
+    // Arena Floor
     ctx.fillStyle = '#090e17';
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Grid
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+    // Visible Grid Only (60fps optimization)
+    const gridStep = 80;
+    const startX = Math.max(0, Math.floor(camLeft / gridStep) * gridStep);
+    const endX = Math.min(WORLD_W, camLeft + state.viewW + gridStep);
+    const startY = Math.max(0, Math.floor(camTop / gridStep) * gridStep);
+    const endY = Math.min(WORLD_H, camTop + state.viewH + gridStep);
+
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.055)';
     ctx.lineWidth = 1;
-    const gridStep = 60;
     ctx.beginPath();
-    for (let x = 0; x <= WORLD_W; x += gridStep) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, WORLD_H);
+    for (let x = startX; x <= endX; x += gridStep) {
+      ctx.moveTo(x, startY);
+      ctx.lineTo(x, endY);
     }
-    for (let y = 0; y <= WORLD_H; y += gridStep) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(WORLD_W, y);
+    for (let y = startY; y <= endY; y += gridStep) {
+      ctx.moveTo(startX, y);
+      ctx.lineTo(endX, y);
     }
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-    ctx.lineWidth = 2;
+    // World Border
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
+    ctx.lineWidth = 3;
     ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
 
-    // Ripples
+    // Static Indestructible Obstacles
+    for (let i = 0; i < STATIC_OBSTACLES.length; i++) {
+      const o = STATIC_OBSTACLES[i];
+      if (o.x + o.w < camLeft || o.x > camLeft + state.viewW || o.y + o.h < camTop || o.y > camTop + state.viewH) continue;
+      ctx.fillStyle = '#2c3646';
+      ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.strokeStyle = '#55657d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(o.x, o.y, o.w, o.h);
+    }
+
+    // Build Ripples
     for (let i = 0; i < state.ripples.length; i++) {
       const rp = state.ripples[i];
-      ctx.save();
       ctx.strokeStyle = `rgba(0, 255, 136, ${rp.alpha.toFixed(2)})`;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
     }
 
     // Terminals
     const p = state.player;
     for (let i = 0; i < state.terminals.length; i++) {
       const t = state.terminals[i];
+      if (!inView(t.x, t.y, 120)) continue;
       const half = t.size / 2;
-      const pulse = 0.65 + 0.35 * Math.sin(state.time * 4 + i);
       const isBuildingHere = state.buildJob && state.buildJob.terminalId === t.id;
       const isNear = p && p.alive && Math.hypot(p.x - t.x, p.y - t.y) <= TERMINAL_INTERACT_DIST;
 
       ctx.save();
-      ctx.strokeStyle = isNear ? 'rgba(0, 255, 136, 0.6)' : 'rgba(0, 255, 136, 0.14)';
+      ctx.strokeStyle = isNear ? 'rgba(0, 255, 136, 0.65)' : 'rgba(0, 255, 136, 0.16)';
       ctx.setLineDash([5, 5]);
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -3312,15 +4527,12 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.shadowColor = '#00ff88';
-      ctx.shadowBlur = isBuildingHere ? 26 : 14 * pulse;
       ctx.fillStyle = isBuildingHere ? 'rgba(0, 255, 136, 0.45)' : 'rgba(0, 255, 136, 0.22)';
       ctx.fillRect(t.x - half, t.y - half, t.size, t.size);
       ctx.strokeStyle = '#00ff88';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(t.x - half, t.y - half, t.size, t.size);
 
-      ctx.shadowBlur = 0;
       ctx.fillStyle = '#ccffe8';
       ctx.font = 'bold 12px monospace';
       ctx.textAlign = 'center';
@@ -3332,7 +4544,7 @@
       ctx.fillText(t.label, t.x, t.y + half + 12);
 
       if (isNear && state.phase === 'battle' && !state.terminalOpen && !state.matchOver) {
-        ctx.fillStyle = 'rgba(0, 20, 14, 0.9)';
+        ctx.fillStyle = 'rgba(0, 20, 14, 0.92)';
         ctx.fillRect(t.x - 58, t.y - half - 28, 116, 20);
         ctx.strokeStyle = '#00ff88';
         ctx.lineWidth = 1;
@@ -3345,76 +4557,121 @@
       if (isBuildingHere) {
         const ratio = clamp(state.buildJob.elapsed / state.buildJob.duration, 0, 1);
         const bw = 72;
-        const bh = 7;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
-        ctx.fillRect(t.x - bw / 2, t.y - half - 16, bw, bh);
+        ctx.fillRect(t.x - bw / 2, t.y - half - 16, bw, 7);
         ctx.fillStyle = '#00ff88';
-        ctx.fillRect(t.x - bw / 2, t.y - half - 16, bw * ratio, bh);
+        ctx.fillRect(t.x - bw / 2, t.y - half - 16, bw * ratio, 7);
       }
       ctx.restore();
     }
 
-    // Walls
+    // Loot Chests (Yellow Boxes)
+    for (let i = 0; i < state.chests.length; i++) {
+      const c = state.chests[i];
+      if (c.opened || !inView(c.x, c.y, 40)) continue;
+      const h = c.size / 2;
+      ctx.fillStyle = '#d4a600';
+      ctx.fillRect(c.x - h, c.y - h, c.size, c.size);
+      ctx.strokeStyle = '#fff08a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(c.x - h, c.y - h, c.size, c.size);
+      ctx.fillStyle = '#1b1400';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', c.x, c.y + 1);
+    }
+
+    // Built Walls (Brown)
     for (let i = 0; i < state.walls.length; i++) {
       const w = state.walls[i];
+      if (!inView(w.x + w.w / 2, w.y + w.h / 2, 60)) continue;
       const hpRatio = clamp(w.hp / w.maxHp, 0, 1);
-      ctx.save();
       ctx.fillStyle = '#8b5a2b';
       ctx.fillRect(w.x, w.y, w.w, w.h);
       ctx.strokeStyle = hpRatio > 0.4 ? '#d29558' : '#ff6644';
       ctx.lineWidth = 2;
       ctx.strokeRect(w.x, w.y, w.w, w.h);
-
       ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
       ctx.fillRect(w.x + 2, w.y + w.h / 2 - 2, w.w - 4, 4);
       ctx.fillStyle = '#f0b86e';
       ctx.fillRect(w.x + 2, w.y + w.h / 2 - 2, (w.w - 4) * hpRatio, 4);
-      ctx.restore();
     }
 
     // Bullets
     for (let i = 0; i < state.bullets.length; i++) {
       const b = state.bullets[i];
-      ctx.save();
-      ctx.shadowColor = b.isPlayer ? '#00f0ff' : '#ff3355';
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = b.isPlayer ? '#8cf8ff' : '#ff6b84';
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      if (!inView(b.x, b.y, 30)) continue;
+      if (b.kind === 'snipe') {
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - b.vx * 0.03, b.y - b.vy * 0.03);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = b.kind === 'emp' ? '#c880ff' : (b.kind === 'shotgun' ? '#ffaa44' : (b.isPlayer ? '#8cf8ff' : '#ff6b84'));
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Actors
-    for (let i = 0; i < state.bots.length; i++) {
-      drawActor(state.bots[i]);
-    }
+    for (let i = 0; i < state.bots.length; i++) drawActor(state.bots[i]);
     if (p) drawActor(p);
 
     // Particles
     for (let i = 0; i < state.particles.length; i++) {
       const pt = state.particles[i];
-      const alpha = clamp(pt.life / pt.maxLife, 0, 1);
-      ctx.save();
-      ctx.globalAlpha = alpha;
+      if (!inView(pt.x, pt.y, 20)) continue;
+      ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
       ctx.fillStyle = pt.color;
       ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Storm Overlay (Purple outside Safe Zone circle)
+    ctx.save();
+    ctx.fillStyle = 'rgba(130, 35, 220, 0.22)';
+    ctx.beginPath();
+    ctx.rect(0, 0, WORLD_W, WORLD_H);
+    ctx.arc(state.storm.x, state.storm.y, Math.max(10, state.storm.r), 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+
+    ctx.strokeStyle = '#c880ff';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.arc(state.storm.x, state.storm.y, Math.max(10, state.storm.r), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    ctx.restore();
+
+    // Screen-space storm warning vignette if player is in storm
+    if (p && p.alive && Math.hypot(p.x - state.storm.x, p.y - state.storm.y) > state.storm.r) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(184, 107, 255, 0.65)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, state.viewW - 10, state.viewH - 10);
       ctx.restore();
     }
 
     if (state.paused) {
       ctx.save();
       ctx.fillStyle = 'rgba(6, 10, 18, 0.55)';
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      ctx.fillRect(0, 0, state.viewW, state.viewH);
       ctx.fillStyle = '#ffb800';
       ctx.font = 'bold 34px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('DEBUG PAUSED', WORLD_W / 2, WORLD_H / 2);
+      ctx.fillText('DEBUG PAUSED', state.viewW / 2, state.viewH / 2);
       ctx.restore();
     }
 
-    ctx.restore();
+    renderMinimap();
   }
 
   function gameLoop(timestamp) {
@@ -3430,7 +4687,7 @@
   }
 
   // =========================================================================
-  // Event Listeners (No manual WASD / D-Pad — 100% Autonomous Movement)
+  // Event Listeners
   // =========================================================================
   function isTypingTarget(el) {
     if (!el) return false;
@@ -3439,9 +4696,7 @@
   }
 
   document.addEventListener('selectstart', (e) => {
-    if (!isTypingTarget(e.target)) {
-      e.preventDefault();
-    }
+    if (!isTypingTarget(e.target)) e.preventDefault();
   });
 
   window.addEventListener('keydown', (e) => {
@@ -3455,17 +4710,12 @@
       return;
     }
 
-    if (state.phase !== 'battle' || isTypingTarget(document.activeElement)) {
-      return;
-    }
+    if (state.phase !== 'battle' || isTypingTarget(document.activeElement)) return;
 
-    if (key === '1') {
-      selectCartridge(0);
-    } else if (key === '2') {
-      selectCartridge(1);
-    } else if (key === '3') {
-      selectCartridge(2);
-    } else if (key === 'e' && !state.terminalOpen && !state.matchOver) {
+    if (key === '1') selectCartridge(0);
+    else if (key === '2') selectCartridge(1);
+    else if (key === '3') selectCartridge(2);
+    else if (key === 'e' && !state.terminalOpen && !state.matchOver) {
       const near = state.player && state.player.alive
         ? findNearestInteractableTerminal(state.player.x, state.player.y)
         : null;
@@ -3473,26 +4723,42 @@
         e.preventDefault();
         openTerminalEditor(near);
       } else {
-        showToast('端末の近くにいるときだけ E で編集できます（[3] 端末籠城が便利！）', 'warn');
+        showToast('端末の近くにいるときだけ E で編集できます（[3] 端末ハッカーが便利！）', 'warn');
       }
     }
   });
 
-  // Cartridge HUD Click
   ui.cartridgeBar.addEventListener('click', (e) => {
     sfx.init();
     const btn = e.target.closest('.cart-slot');
-    if (!btn) return;
-    selectCartridge(Number(btn.dataset.slot));
+    if (btn) selectCartridge(Number(btn.dataset.slot));
   });
 
-  // Contextual Terminal Access Button
   ui.touchEditBtn.addEventListener('click', () => {
     sfx.init();
     const near = state.player && state.player.alive
       ? findNearestInteractableTerminal(state.player.x, state.player.y)
       : null;
     if (near) openTerminalEditor(near);
+  });
+
+  // Spectate controls
+  ui.btnResultSpectate.addEventListener('click', () => {
+    sfx.init();
+    state.spectating = true;
+    ui.resultOverlay.classList.remove('visible');
+    ui.spectateBanner.classList.add('visible');
+    cycleSpectateTarget();
+  });
+
+  ui.btnSpectateNext.addEventListener('click', () => {
+    sfx.init();
+    cycleSpectateTarget();
+  });
+
+  ui.btnSpectateLobby.addEventListener('click', () => {
+    sfx.init();
+    openLobby();
   });
 
   // Lobby Events
@@ -3505,10 +4771,7 @@
     openLobby();
   });
 
-  ui.btnResultLobby.addEventListener('click', () => {
-    sfx.init();
-    openLobby();
-  });
+  ui.btnResultLobby.addEventListener('click', () => { sfx.init(); openLobby(); });
 
   ui.lobbyTabs.addEventListener('click', (e) => {
     const btn = e.target.closest('.lobby-tab');
@@ -3539,12 +4802,33 @@
     updateCartridgeHUD();
   });
 
+  ui.lobbyNameInput.addEventListener('input', () => {
+    const cart = state.cartridges[state.lobbySlot];
+    if (!cart) return;
+    const val = ui.lobbyNameInput.value.trim();
+    cart.name = val || `Slot ${state.lobbySlot + 1}`;
+    syncAllSlotLabels();
+  });
+
+  ui.btnLobbyLoadPreset.addEventListener('click', () => {
+    sfx.init();
+    const cart = state.cartridges[state.lobbySlot];
+    if (!cart) return;
+    const loaded = applyPresetToTarget(cart, ui.lobbyPresetSelect.value);
+    if (loaded) {
+      syncLobbyUI();
+      updateCartridgeHUD();
+      showToast(`Slot [${state.lobbySlot + 1}] に「${loaded.name}」を読み込みました`, 'success');
+    }
+  });
+
   ui.btnLobbyResetSlot.addEventListener('click', () => {
     sfx.init();
     const preset = PRESET_CARTRIDGES[state.lobbySlot];
     if (!preset) return;
     const prog = createProgramState(preset.mode, preset.code);
     const cart = state.cartridges[state.lobbySlot];
+    cart.name = preset.name;
     cart.mode = prog.mode;
     cart.code = prog.code;
     cart.blocks = prog.blocks;
@@ -3559,7 +4843,7 @@
     if (!btn) return;
     sfx.init();
     const count = Number(btn.dataset.count);
-    if (count >= 1 && count <= INITIAL_BOT_SPECS.length) {
+    if (count >= 1 && count <= 15) {
       state.botCount = count;
       ui.lobbyBotCount.querySelectorAll('.bot-count-btn').forEach((b) => {
         b.classList.toggle('active', Number(b.dataset.count) === count);
@@ -3568,10 +4852,21 @@
     }
   });
 
-  ui.btnLobbyStart.addEventListener('click', () => {
+  ui.lobbyBotDiff.addEventListener('click', (e) => {
+    const btn = e.target.closest('.bot-count-btn');
+    if (!btn) return;
     sfx.init();
-    startMatchFromLobby();
+    const diffKey = btn.dataset.diff;
+    if (BOT_DIFFICULTY[diffKey]) {
+      state.botDifficulty = diffKey;
+      ui.lobbyBotDiff.querySelectorAll('.bot-count-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.diff === diffKey);
+      });
+      resetMatch(true, true);
+    }
   });
+
+  ui.btnLobbyStart.addEventListener('click', () => { sfx.init(); startMatchFromLobby(); });
 
   // Terminal Editor Events
   ui.terminalTabs.addEventListener('click', (e) => {
@@ -3590,6 +4885,19 @@
     }
   });
 
+  ui.termNameInput.addEventListener('input', () => {
+    state.termDraft.name = ui.termNameInput.value;
+  });
+
+  ui.btnTermLoadPreset.addEventListener('click', () => {
+    sfx.init();
+    const loaded = applyPresetToTarget(state.termDraft, ui.termPresetSelect.value);
+    if (loaded) {
+      syncTerminalEditorUI();
+      showToast(`「${loaded.name}」を読み込みました（適用にはコンパイルを押してください）`, 'info');
+    }
+  });
+
   ui.terminalTextarea.addEventListener('input', () => {
     state.termDraft.code = ui.terminalTextarea.value;
     updateTerminalValidation();
@@ -3600,10 +4908,7 @@
     showToast('端末編集をキャンセルしました', 'info');
   });
 
-  ui.btnTermCompile.addEventListener('click', () => {
-    sfx.init();
-    startTerminalBuild();
-  });
+  ui.btnTermCompile.addEventListener('click', () => { sfx.init(); startTerminalBuild(); });
 
   // Sound Toggle
   ui.btnSound.addEventListener('click', () => {
@@ -3617,14 +4922,13 @@
     sfx.init();
     ui.debugPanel.classList.toggle('open');
     if (ui.debugPanel.classList.contains('open')) {
+      populateBotDropdown();
       loadBotDraftFromSelected();
       syncBotEditorUI();
     }
   });
 
-  ui.btnDebugClose.addEventListener('click', () => {
-    ui.debugPanel.classList.remove('open');
-  });
+  ui.btnDebugClose.addEventListener('click', () => ui.debugPanel.classList.remove('open'));
 
   ui.btnPause.addEventListener('click', () => {
     sfx.init();
@@ -3638,6 +4942,7 @@
     getAllLivingActors().forEach((a) => {
       a.hp = a.maxHp;
       a.ammo = a.maxAmmo;
+      a.empFreezeTimer = 0;
     });
     showToast('生存中の全キャラクターのHP/ENを全回復しました', 'success');
     pushConsoleLog(null, 'DEBUG', '全員HP全回復', 'log-sys');
@@ -3649,18 +4954,37 @@
     showToast('全員リスポーンしました（編集済みコードは保持）', 'info');
   });
 
-  ui.btnPlayAgain.addEventListener('click', () => {
-    sfx.init();
-    resetMatch(true, false);
-  });
+  ui.btnPlayAgain.addEventListener('click', () => { sfx.init(); resetMatch(true, false); });
 
-  ui.botSelector.addEventListener('click', (e) => {
-    const tab = e.target.closest('.bot-tab');
-    if (!tab) return;
+  ui.botSelectDropdown.addEventListener('change', () => {
     sfx.init();
-    state.selectedBotIdx = Number(tab.dataset.bot);
+    state.selectedBotIdx = Number(ui.botSelectDropdown.value) || 0;
+    const bot = state.bots[state.selectedBotIdx];
+    state.selectedBotSlot = bot ? bot.activeSlot : 0;
     loadBotDraftFromSelected();
     syncBotEditorUI();
+  });
+
+  ui.botCartTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.bot-cart-tab');
+    if (!btn) return;
+    sfx.init();
+    state.selectedBotSlot = Number(btn.dataset.slot) || 0;
+    loadBotDraftFromSelected();
+    syncBotEditorUI();
+  });
+
+  ui.botCartNameInput.addEventListener('input', () => {
+    state.botDraft.name = ui.botCartNameInput.value;
+  });
+
+  ui.btnBotLoadPreset.addEventListener('click', () => {
+    sfx.init();
+    const loaded = applyPresetToTarget(state.botDraft, ui.botPresetSelect.value);
+    if (loaded) {
+      syncBotEditorUI();
+      showToast(`Botドラフトに「${loaded.name}」を読み込みました（即時適用で反映）`, 'info');
+    }
   });
 
   ui.botModeTabs.addEventListener('click', (e) => {
@@ -3679,35 +5003,33 @@
   ui.btnBotApply.addEventListener('click', () => {
     sfx.init();
     const bot = state.bots[state.selectedBotIdx];
-    if (!bot) return;
+    if (!bot || !bot.cartridges.length) return;
+    const slot = clamp(state.selectedBotSlot, 0, bot.cartridges.length - 1);
     const d = state.botDraft;
     const compiled = compileProgram(d.mode, d.code, d.blocks);
-    bot.mode = d.mode;
-    bot.code = d.code;
-    bot.blocks = cloneBlocks(d.blocks);
-    bot.compiled = compiled;
-    state.savedBotPrograms[state.selectedBotIdx] = {
-      mode: bot.mode,
-      code: bot.code,
-      blocks: cloneBlocks(bot.blocks),
-      compiled: bot.compiled
-    };
+    const cart = bot.cartridges[slot];
+    cart.name = (d.name || '').trim() || `Slot ${slot + 1}`;
+    cart.mode = d.mode;
+    cart.code = d.code;
+    cart.blocks = cloneBlocks(d.blocks);
+    cart.compiled = compiled;
+    bot.activeSlot = slot;
+    bot.switchBadgeTimer = 2.0;
+    state.savedBotPrograms[state.selectedBotIdx] = cloneCartridgeList(bot.cartridges);
     syncBotEditorUI();
 
     if (compiled.ok) {
       sfx.play('compile_done');
-      showToast(`${bot.name} のAI (${bot.mode.toUpperCase()}) を即時適用しました`, 'success');
-      pushConsoleLog(null, 'DEBUG', `${bot.name} AI更新完了 (${bot.mode.toUpperCase()})`, 'log-bot');
+      showToast(`${bot.name} Slot [${slot + 1}]「${cart.name}」を即時適用＆切替しました`, 'success');
+      pushConsoleLog(null, 'DEBUG', `${bot.name} [${slot + 1}] ${cart.name} 適用`, 'log-bot');
     } else {
       sfx.play('error');
-      showToast(`${bot.name}: ${compiled.errorMessage}`, 'error');
-      pushConsoleLog(null, 'ERR', `${bot.name} ${compiled.errorMessage}`, 'log-err');
+      showToast(`${bot.name} [${slot + 1}]: ${compiled.errorMessage}`, 'error');
+      pushConsoleLog(null, 'ERR', `${bot.name} [${slot + 1}] ${compiled.errorMessage}`, 'log-err');
     }
   });
 
-  ui.btnClearLog.addEventListener('click', () => {
-    ui.miniConsole.innerHTML = '';
-  });
+  ui.btnClearLog.addEventListener('click', () => { ui.miniConsole.innerHTML = ''; });
 
   window.addEventListener('resize', () => {
     resizeCanvas();
@@ -3718,8 +5040,9 @@
   // Boot
   // =========================================================================
   window.onload = () => {
+    populatePresetSelects();
     initCartridges();
-    initSavedBotPrograms();
+    ensureSavedBotPrograms(15);
     resetMatch(false, true);
     resizeCanvas();
     render();
